@@ -72,7 +72,7 @@ export function BookingDialog({ event, onConfirm, onClose }: Props) {
             >
               +
             </button>
-            <span className="text-xs text-zinc-500">max {maxTickets}</span>
+            <span className="text-xs text-zinc-500">{maxTickets.toLocaleString('en-IN')} {maxTickets === 1 ? 'seat' : 'seats'} left</span>
           </div>
         </div>
 
