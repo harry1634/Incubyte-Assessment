@@ -58,6 +58,31 @@ describe('POST /api/events', () => {
     expect(res.body.error).toMatchObject({ code: 'EVENT_CODE_TAKEN', message: expect.stringContaining('DUP-1') });
   });
 
+  it('treats a code with surrounding spaces as the same code', async () => {
+    await request(app).post('/api/events').set('Authorization', admin).send(eventPayload({ code: 'SPACE-1' }));
+    const res = await request(app)
+      .post('/api/events')
+      .set('Authorization', admin)
+      .send(eventPayload({ code: '  space-1  ' }));
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('EVENT_CODE_TAKEN');
+  });
+
+  it('gives a clear 409, never a 500, when two admins create the same code at once', async () => {
+    const results = await Promise.all(
+      Array.from({ length: 4 }, () =>
+        request(app).post('/api/events').set('Authorization', admin).send(eventPayload({ code: 'RACE-1' })),
+      ),
+    );
+
+    expect(results.filter((r) => r.status === 201)).toHaveLength(1);
+    for (const r of results.filter((r) => r.status !== 201)) {
+      expect(r.status).toBe(409);
+      expect(r.body.error.code).toBe('EVENT_CODE_TAKEN');
+    }
+  });
+
   it.each([
     ['unknown category', { category: 'circus' }],
     ['negative price', { ticketPrice: -1 }],
@@ -144,6 +169,18 @@ describe('PUT /api/events/:id', () => {
     const res = await request(app).put(`/api/events/${event.id}`).set('Authorization', admin).send({ code: 'taken' });
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('EVENT_CODE_TAKEN');
+  });
+
+  it('gives a clear 409 when two updates race to take the same code', async () => {
+    const a = await insertEvent({ code: 'A-1' });
+    const b = await insertEvent({ code: 'B-1' });
+
+    const results = await Promise.all([
+      request(app).put(`/api/events/${a.id}`).set('Authorization', admin).send({ code: 'WANTED' }),
+      request(app).put(`/api/events/${b.id}`).set('Authorization', admin).send({ code: 'WANTED' }),
+    ]);
+
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
   });
 
   it('allows keeping the event\'s own code', async () => {
