@@ -84,7 +84,9 @@ describe('POST /api/events', () => {
   });
 
   it.each([
-    ['unknown category', { category: 'circus' }],
+    ['empty category', { category: '   ' }],
+    ['overlong category', { category: 'x'.repeat(41) }],
+    ['category with symbols', { category: 'concert<script>' }],
     ['negative price', { ticketPrice: -1 }],
     ['fractional seats', { seatsAvailable: 2.5 }],
     ['invalid date', { dateTime: 'tomorrow-ish' }],
@@ -93,6 +95,35 @@ describe('POST /api/events', () => {
     const res = await request(app).post('/api/events').set('Authorization', admin).send(eventPayload(override));
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+});
+
+describe('custom categories', () => {
+  it('accepts a category beyond the suggested four and normalises it', async () => {
+    const res = await request(app)
+      .post('/api/events')
+      .set('Authorization', admin)
+      .send(eventPayload({ category: '  Stand-up Comedy ' }));
+
+    expect(res.status).toBe(201);
+    expect(res.body.category).toBe('stand-up comedy');
+  });
+
+  it('can be set when updating an event', async () => {
+    const event = await insertEvent({ category: 'concert' });
+    const res = await request(app).put(`/api/events/${event.id}`).set('Authorization', admin).send({ category: 'Workshop' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.category).toBe('workshop');
+  });
+
+  it('is searchable, case-insensitively', async () => {
+    await insertEvent({ name: 'Laugh Riot', category: 'comedy' });
+    await insertEvent({ name: 'Rock Night', category: 'concert' });
+
+    const res = await request(app).get('/api/events/search').query({ category: 'Comedy' }).set('Authorization', user);
+
+    expect(res.body.map((e: { name: string }) => e.name)).toEqual(['Laugh Riot']);
   });
 });
 
