@@ -7,7 +7,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 | **Backend** | Node.js · TypeScript · Express · Prisma · SQLite · JWT · Zod |
 | **Frontend** | React 19 · TypeScript · Tailwind CSS v4 · React Router · Vite |
 | **Testing** | Vitest · Supertest (API, against a real SQLite DB) · Testing Library (UI) |
-| **Tests** | **105 passing** (73 API + 32 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
+| **Tests** | **108 passing** (73 API + 35 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
 
 ---
 
@@ -43,7 +43,8 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 - One consistent error contract, `{ error: { code, message, details? } }`, so the UI can branch on `code` and show `message`.
 - Accessible modals (Escape, backdrop click, focus moved inside, scroll lock), `aria-live` toasts, and labelled controls.
 - Responsive layout from mobile to desktop. Loading, empty and error states on every page.
-- A light, photo-led design: each event card shows a photo for its category. Photos are from Unsplash, with credits in `frontend/public/images/CREDITS.md`.
+- **Light and dark themes:** a day/night switch (a sun that turns into a moon, clouds by day and twinkling stars by night) in the navbar and on the login page. Where the browser supports view transitions, the new theme spreads out in a circle from the switch. The choice is saved, follows the OS setting until you pick one, and is applied before first paint, so the page never flashes the wrong colours. Dark mode remaps the colour palette in one CSS block instead of adding `dark:` classes to every component.
+- A photo-led design: each event card shows a photo for its category. Photos are from Unsplash, with credits in `frontend/public/images/CREDITS.md`.
 
 ## Screenshots
 
@@ -56,6 +57,10 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 | ![Booking](docs/screenshots/booking.png) | ![My bookings](docs/screenshots/my-bookings.png) |
 | **Admin console** | **Mobile** |
 | ![Admin](docs/screenshots/admin.png) | ![Mobile](docs/screenshots/mobile.png) |
+
+**Dark theme**
+
+![Events dashboard in the dark theme](docs/screenshots/events-dark.png)
 
 ## Getting started
 
@@ -109,7 +114,7 @@ To run on **PostgreSQL**, change `provider` in `prisma/schema.prisma` to `"postg
 ```bash
 cd backend  && npm test             # 73 API tests against a real SQLite test DB
 cd backend  && npm run test:coverage
-cd frontend && npm test             # 32 component, domain-rule, session and API-client tests
+cd frontend && npm test             # 35 component, domain-rule, session, theme and API-client tests
 ```
 
 The backend suite uses a separate `test.db` and truncates tables before every test, so tests are isolated and repeatable. The full verbatim output is in **[docs/test-report.md](docs/test-report.md)**.

@@ -37,3 +37,73 @@
 @utility text-gradient {
   @apply bg-gradient-to-r from-violet-600 via-violet-500 to-fuchsia-500 bg-clip-text text-transparent;
 }
+
+/*
+ * Dark theme. Rather than adding dark: variants to every component, the palette
+ * itself is remapped: the zinc scale is inverted, "white" becomes the card
+ * surface and the pale tints become deep ones. Text that must stay light on
+ * photos and violet buttons is pinned below.
+ */
+.dark {
+  color-scheme: dark;
+  --color-white: #15121f;
+  --color-zinc-50: #0b0912;
+  --color-zinc-100: #1c1829;
+  --color-zinc-200: #2b2639;
+  --color-zinc-300: #3b354d;
+  --color-zinc-400: #6f6a83;
+  --color-zinc-500: #9b96ad;
+  --color-zinc-600: #b9b5c8;
+  --color-zinc-700: #d0cddc;
+  --color-zinc-800: #e4e2ec;
+  --color-zinc-900: #f3f2f8;
+  --color-zinc-950: #fbfbfd;
+  --color-violet-50: #1d1533;
+  --color-violet-100: #2a1c4d;
+  --color-violet-200: #3d2870;
+  --color-fuchsia-100: #3a1640;
+  --color-indigo-100: #1e1b4b;
+  --color-rose-50: #2a1219;
+  --color-rose-100: #3d1620;
+  --color-rose-200: #5a1d2c;
+  --color-emerald-50: #0c2219;
+  --color-emerald-100: #0f3324;
+  --color-emerald-200: #134a33;
+  --color-amber-50: #2a1d0a;
+  --color-amber-100: #3d2a0c;
+  --color-amber-200: #5c3d10;
+  --color-sky-50: #0c1d2b;
+  --color-sky-200: #12405e;
+  --color-pink-50: #2b1022;
+  --color-pink-200: #5c1a43;
+}
+.dark :is(.text-white, .hover\:text-white:hover) { color: #fff; }
+.dark [class~='text-white/80'] { color: rgb(255 255 255 / 0.8); }
+.dark :is(.text-violet-100) { color: #ede9fe; }
+.dark :is(.text-emerald-100) { color: #d1fae5; }
+.dark :is(.text-rose-100) { color: #ffe4e6; }
+.dark :is(.text-violet-600, .text-violet-700, .text-violet-800, .hover\:text-violet-800:hover) { color: #c4b5fd; }
+.dark :is(.text-rose-600, .text-rose-700) { color: #fda4af; }
+.dark :is(.text-emerald-600, .text-emerald-700) { color: #6ee7b7; }
+.dark :is(.text-amber-600, .text-amber-700) { color: #fcd34d; }
+.dark .text-sky-700 { color: #7dd3fc; }
+.dark .text-pink-700 { color: #f9a8d4; }
+.dark [class~='bg-zinc-950/40'] { background-color: rgb(0 0 0 / 0.6); }
+.dark [class*='shadow-zinc-900'] { --tw-shadow-color: rgb(0 0 0 / 0.35); }
+.dark input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px var(--color-white) inset; }
+
+/* Theme switch: a circle of the new theme spreads out from the toggle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@keyframes drift {
+  from { transform: translateX(-3px); }
+  to { transform: translateX(3px); }
+}

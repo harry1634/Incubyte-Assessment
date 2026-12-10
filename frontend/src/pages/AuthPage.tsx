@@ -17,6 +17,7 @@ import {
   UserIcon,
 } from '../components/icons';
 import { Logo } from '../components/Layout';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { Sparks, Spinner } from '../components/ui';
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
@@ -54,6 +55,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   return (
     <div className="relative flex flex-1 overflow-hidden bg-gradient-to-br from-white via-violet-50/40 to-white text-zinc-900">
       <Backdrop />
+      <div className="absolute right-5 top-5 z-20 sm:right-8 sm:top-6">
+        <ThemeToggle />
+      </div>
 
       <div className="relative z-10 mx-auto grid w-full max-w-[90rem] items-center gap-10 px-5 pb-16 pt-8 sm:px-10 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-12 lg:pb-40 lg:pt-10 xl:grid-cols-[minmax(0,1fr)_29rem]">
         {/* Pitch + collage; the feature row runs under the headline */}

@@ -115,43 +115,46 @@ Lines        : 98.36% ( 180/183 )
 
 ```text
  RUN  v5.1.2 C:/Users/saiteja/Desktop/Incubyte Assessment/frontend
- ✓ src/components/EventCard.test.tsx > EventCard > shows the event details 389ms
- ✓ src/components/BookingDialog.test.tsx > BookingDialog > starts at one ticket and shows the total 366ms
- ✓ src/components/EventFormDialog.test.tsx > EventFormDialog category > offers the suggested categories plus a Custom option 468ms
- ✓ src/components/EventCard.test.tsx > EventCard > calls onBook with the event when Book is pressed 138ms
- ✓ src/components/EventCard.test.tsx > EventCard > disables booking when the event is sold out 69ms
- ✓ src/components/EventCard.test.tsx > EventCard > disables booking when the event has already started 31ms
- ✓ src/components/EventCard.test.tsx > EventCard > warns when only a few seats are left 31ms
- ✓ src/components/BookingDialog.test.tsx > BookingDialog > updates the total as tickets change and stops at the seats available 334ms
- ✓ src/components/BookingDialog.test.tsx > BookingDialog > does not go below one ticket 58ms
- ✓ src/components/BookingDialog.test.tsx > BookingDialog > confirms with the chosen ticket count 173ms
- ✓ src/components/BookingDialog.test.tsx > BookingDialog > shows the server error and stays open when booking fails 159ms
- ✓ src/components/EventFormDialog.test.tsx > EventFormDialog category > submits a typed custom category 1635ms
- ✓ src/components/EventFormDialog.test.tsx > EventFormDialog category > opens in Custom mode when editing an event with a custom category 71ms
- ✓ src/lib/api.test.ts > api error handling > surfaces the API error message 156ms
- ✓ src/lib/api.test.ts > api error handling > explains that the server is down when a proxy answers with a bare 502 8ms
- ✓ src/lib/api.test.ts > api error handling > explains a network failure 2ms
- ✓ src/components/BookingCard.test.tsx > BookingCard > shows tickets, total paid and a Confirmed status 225ms
- ✓ src/components/BookingCard.test.tsx > BookingCard > offers Cancel on a confirmed upcoming booking 1535ms
- ✓ src/components/BookingCard.test.tsx > BookingCard > hides Cancel on a cancelled booking 340ms
- ✓ src/components/BookingCard.test.tsx > BookingCard > hides Cancel once the event has started 76ms
- ✓ src/lib/session.test.ts > sessionStore > keeps the session across browser restarts when "remember me" is on 15ms
+ ✓ src/components/EventFormDialog.test.tsx > EventFormDialog category > offers the suggested categories plus a Custom option 376ms
+ ✓ src/components/BookingDialog.test.tsx > BookingDialog > starts at one ticket and shows the total 320ms
+ ✓ src/components/BookingDialog.test.tsx > BookingDialog > updates the total as tickets change and stops at the seats available 251ms
+ ✓ src/components/BookingDialog.test.tsx > BookingDialog > does not go below one ticket 33ms
+ ✓ src/components/BookingCard.test.tsx > BookingCard > shows tickets, total paid and a Confirmed status 157ms
+ ✓ src/components/BookingCard.test.tsx > BookingCard > offers Cancel on a confirmed upcoming booking 336ms
+ ✓ src/components/BookingDialog.test.tsx > BookingDialog > confirms with the chosen ticket count 181ms
+ ✓ src/components/BookingDialog.test.tsx > BookingDialog > shows the server error and stays open when booking fails 96ms
+ ✓ src/components/BookingCard.test.tsx > BookingCard > hides Cancel on a cancelled booking 35ms
+ ✓ src/components/BookingCard.test.tsx > BookingCard > hides Cancel once the event has started 24ms
+ ✓ src/components/EventFormDialog.test.tsx > EventFormDialog category > submits a typed custom category 1740ms
+ ✓ src/components/EventFormDialog.test.tsx > EventFormDialog category > opens in Custom mode when editing an event with a custom category 102ms
+ ✓ src/lib/api.test.ts > api error handling > surfaces the API error message 24ms
+ ✓ src/lib/api.test.ts > api error handling > explains that the server is down when a proxy answers with a bare 502 3ms
+ ✓ src/lib/api.test.ts > api error handling > explains a network failure 4ms
+ ✓ src/lib/theme.test.ts > themeStore > follows the system preference until the user picks a theme 10ms
+ ✓ src/lib/theme.test.ts > themeStore > remembers the user's choice over the system preference 2ms
+ ✓ src/lib/theme.test.ts > applyTheme > toggles the dark class and color-scheme on the root element 17ms
+ ✓ src/components/EventCard.test.tsx > EventCard > shows the event details 312ms
+ ✓ src/components/EventCard.test.tsx > EventCard > calls onBook with the event when Book is pressed 126ms
+ ✓ src/components/EventCard.test.tsx > EventCard > disables booking when the event is sold out 24ms
+ ✓ src/components/EventCard.test.tsx > EventCard > disables booking when the event has already started 24ms
+ ✓ src/components/EventCard.test.tsx > EventCard > warns when only a few seats are left 35ms
+ ✓ src/lib/session.test.ts > sessionStore > keeps the session across browser restarts when "remember me" is on 7ms
  ✓ src/lib/session.test.ts > sessionStore > keeps the session only for this browser session when "remember me" is off 2ms
  ✓ src/lib/session.test.ts > sessionStore > replaces a previous session stored in the other place 1ms
- ✓ src/lib/session.test.ts > sessionStore > clears both places on logout 2ms
- ✓ src/lib/session.test.ts > sessionStore > ignores corrupted stored data 2ms
- ✓ src/lib/eventRules.test.ts > bookability > is bookable when seats remain and the event is in the future 8ms
- ✓ src/lib/eventRules.test.ts > bookability > is not bookable when sold out 4ms
- ✓ src/lib/eventRules.test.ts > bookability > is not bookable once the event has started, even with seats left 1ms
+ ✓ src/lib/session.test.ts > sessionStore > clears both places on logout 1ms
+ ✓ src/lib/session.test.ts > sessionStore > ignores corrupted stored data 1ms
+ ✓ src/lib/eventRules.test.ts > bookability > is bookable when seats remain and the event is in the future 4ms
+ ✓ src/lib/eventRules.test.ts > bookability > is not bookable when sold out 1ms
+ ✓ src/lib/eventRules.test.ts > bookability > is not bookable once the event has started, even with seats left 0ms
  ✓ src/lib/eventRules.test.ts > bookability > caps a single booking at a sensible maximum 1ms
- ✓ src/lib/eventRules.test.ts > canCancel > allows cancelling a confirmed booking before the event 1ms
+ ✓ src/lib/eventRules.test.ts > canCancel > allows cancelling a confirmed booking before the event 0ms
  ✓ src/lib/eventRules.test.ts > canCancel > disallows cancelling an already-cancelled booking 0ms
  ✓ src/lib/eventRules.test.ts > canCancel > disallows cancelling once the event has started 0ms
- Test Files  7 passed (7)
-      Tests  32 passed (32)
-   Start at  00:40:40
-   Duration  39.24s (environment 65%, setup 21%, tests 7%, import 6%, transform 1%)
-Environment  jsdom was created 7 times · 57.85s total, 65% of tracked time
+ Test Files  8 passed (8)
+      Tests  35 passed (35)
+   Start at  00:53:44
+   Duration  26.64s (environment 73%, setup 15%, tests 6%, import 4%, transform 1%)
+Environment  jsdom was created 8 times · 49.05s total, 73% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 ```
