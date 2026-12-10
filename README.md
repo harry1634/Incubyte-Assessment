@@ -220,7 +220,7 @@ I used Claude Code as a pair programmer for the whole build. I gave it the asses
 - **Documentation.** Drafting this README and generating the test report from real test output.
 - **A second opinion from another AI.** Once the app worked, I had **ChatGPT** review the code independently: business rules and concurrency, authentication security and API design. I brought its findings back to Claude Code and checked each one against the actual code instead of applying them blindly. Most were real and were fixed test-first: strict JWT claims, a numeric `JWT_EXPIRES_IN` being read as milliseconds, timing-based account discovery, bcrypt's 72-byte limit, a concurrent-registration 500, rate limiting, and a booking-total overflow. Some I declined with reasons, such as renaming the brief's endpoints, switching the ownership check to 404, and adding pagination. Both decisions are recorded in the design notes above.
 
-Every commit where AI was involved carries a `Co-Authored-By` trailer. The complete, unedited chat history is in [`prompts/`](prompts/).
+Every commit where AI was involved carries a `Co-Authored-By` trailer. [`prompts/`](prompts/) contains the complete, unedited ChatGPT review conversation ([`prompts/chatgpt.md`](prompts/chatgpt.md)). The Claude Code development session is not included.
 
 ### Reflection
 <!-- TODO (author): rewrite this in your own words before submitting. -->
