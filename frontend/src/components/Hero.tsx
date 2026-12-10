@@ -75,11 +75,11 @@ export function Hero({
             {(stats ?? Array.from({ length: 3 }, () => null)).map((s, i) => (
               <div key={i} className={i === 0 ? 'pr-4' : 'px-4'}>
                 {s ? (
-                  <>
-                    <dt className="sr-only">{s.label}</dt>
+                  // Label first in the DOM (dt before dd) for screen readers, value shown on top visually.
+                  <div className="flex flex-col-reverse">
+                    <dt className="mt-0.5 text-xs font-medium text-zinc-500 sm:text-sm">{s.label}</dt>
                     <dd className="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl">{s.value}</dd>
-                    <dd className="mt-0.5 text-xs font-medium text-zinc-500 sm:text-sm">{s.label}</dd>
-                  </>
+                  </div>
                 ) : (
                   <div className="h-12 animate-pulse rounded-lg bg-zinc-100" />
                 )}
