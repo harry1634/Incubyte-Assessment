@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env';
 import { authRouter } from './routes/authRoutes';
+import { bookingRouter } from './routes/bookingRoutes';
 import { eventRouter } from './routes/eventRoutes';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 
@@ -17,6 +18,7 @@ export function createApp() {
 
   app.use('/api/auth', authRouter);
   app.use('/api/events', eventRouter);
+  app.use('/api/bookings', bookingRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
