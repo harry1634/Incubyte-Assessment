@@ -1,4 +1,4 @@
-import type { Event, Prisma } from '@prisma/client';
+import { Prisma, type Event } from '@prisma/client';
 import { prisma } from '../db/prisma';
 import { AppError } from '../errors/AppError';
 import { fromCents, toCents } from '../utils/money';
@@ -17,10 +17,19 @@ export const toEventDto = (e: Event) => ({
   description: e.description,
 });
 
-async function assertCodeAvailable(code: string, exceptId?: string) {
-  const clash = await prisma.event.findUnique({ where: { code } });
-  if (clash && clash.id !== exceptId) {
-    throw AppError.conflict('EVENT_CODE_TAKEN', `An event with code ${code} already exists`);
+const codeTaken = (code: string) => AppError.conflict('EVENT_CODE_TAKEN', `An event with code ${code} already exists`);
+
+/**
+ * Runs a write and turns a unique-index violation on `code` into EVENT_CODE_TAKEN.
+ * The database index is the single source of truth, so two concurrent requests for
+ * the same code cannot both succeed, and the loser still gets a clear 409, not a 500.
+ */
+async function withUniqueCode<T>(code: string | undefined, write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch (err) {
+    if (code && err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') throw codeTaken(code);
+    throw err;
   }
 }
 
@@ -31,9 +40,10 @@ async function findOrThrow(id: string) {
 }
 
 export async function createEvent(input: CreateEventInput) {
-  await assertCodeAvailable(input.code);
   const { ticketPrice, ...rest } = input;
-  const event = await prisma.event.create({ data: { ...rest, ticketPriceCents: toCents(ticketPrice) } });
+  const event = await withUniqueCode(input.code, () =>
+    prisma.event.create({ data: { ...rest, ticketPriceCents: toCents(ticketPrice) } }),
+  );
   return toEventDto(event);
 }
 
@@ -70,12 +80,13 @@ export async function searchEvents(q: SearchEventsQuery) {
 
 export async function updateEvent(id: string, input: UpdateEventInput) {
   await findOrThrow(id);
-  if (input.code) await assertCodeAvailable(input.code, id);
   const { ticketPrice, ...rest } = input;
-  const event = await prisma.event.update({
-    where: { id },
-    data: { ...rest, ...(ticketPrice !== undefined ? { ticketPriceCents: toCents(ticketPrice) } : {}) },
-  });
+  const event = await withUniqueCode(input.code, () =>
+    prisma.event.update({
+      where: { id },
+      data: { ...rest, ...(ticketPrice !== undefined ? { ticketPriceCents: toCents(ticketPrice) } : {}) },
+    }),
+  );
   return toEventDto(event);
 }
 

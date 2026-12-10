@@ -7,7 +7,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 | **Backend** | Node.js · TypeScript · Express · Prisma · SQLite · JWT · Zod |
 | **Frontend** | React 19 · TypeScript · Tailwind CSS v4 · React Router · Vite |
 | **Testing** | Vitest · Supertest (API, against a real SQLite DB) · Testing Library (UI) |
-| **Tests** | **86 passing** (65 API + 21 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
+| **Tests** | **89 passing** (68 API + 21 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
 
 ---
 
@@ -106,7 +106,7 @@ To run on **PostgreSQL**, change `provider` in `prisma/schema.prisma` to `"postg
 ## Running the tests
 
 ```bash
-cd backend  && npm test             # 65 API tests against a real SQLite test DB
+cd backend  && npm test             # 68 API tests against a real SQLite test DB
 cd backend  && npm run test:coverage
 cd frontend && npm test             # 21 component and domain-rule tests
 ```
@@ -170,7 +170,7 @@ Decisions worth calling out:
 
 | Rule from the brief | Where | Proven by |
 |---|---|---|
-| Unique event code (create and update) | `eventService.assertCodeAvailable` + DB unique index | `events.test.ts`: duplicate code on create and update, case-insensitive, keeping own code allowed |
+| Unique event code (create and update) | Codes normalised (trimmed, upper-cased); the DB unique index is the guard, and its violation maps to `EVENT_CODE_TAKEN` (409) | `events.test.ts`: duplicate on create and update, case and whitespace variants, keeping own code allowed, and concurrent creates/updates racing for one code (409, never 500) |
 | Tickets: whole number ≥ 1, ≤ seats available; seats unchanged on failure | `bookingSchemas` + guarded update | `bookings.test.ts`: zero, negative, fractional, string, missing, too many, and the concurrent race |
 | No booking past events | Guarded update `dateTime > now` | `rejects booking an event that has already started` |
 | Booking record (user, event, tickets, total at time of booking, booked at, status) | `Booking` model + `bookTickets` | `books tickets…`, `keeps the total at the price paid…` |
