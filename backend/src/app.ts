@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env';
 import { authRouter } from './routes/authRoutes';
+import { eventRouter } from './routes/eventRoutes';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 
 /** Builds the Express app without starting a server, so tests can drive it with supertest. */
@@ -15,6 +16,7 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/events', eventRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
