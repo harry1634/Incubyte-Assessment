@@ -1,39 +1,28 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, setUnauthorizedHandler, tokenStore, type Session } from '../lib/api';
+import { api, setUnauthorizedHandler, type Session } from '../lib/api';
+import { sessionStore } from '../lib/session';
 import type { User } from '../lib/types';
-
-const USER_KEY = 'tickethub.user';
 
 interface AuthState {
   user: User | null;
   isAdmin: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, remember?: boolean) => Promise<void>;
+  register: (name: string, email: string, password: string, remember?: boolean) => Promise<void>;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 
-function readStoredUser(): User | null {
-  try {
-    return tokenStore.get() ? (JSON.parse(localStorage.getItem(USER_KEY) ?? 'null') as User | null) : null;
-  } catch {
-    return null;
-  }
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(readStoredUser);
+  const [user, setUser] = useState<User | null>(() => sessionStore.load()?.user ?? null);
 
-  const startSession = useCallback(({ token, user }: Session) => {
-    tokenStore.set(token);
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
-    setUser(user);
+  const startSession = useCallback((session: Session, remember: boolean) => {
+    sessionStore.save(session, remember);
+    setUser(session.user);
   }, []);
 
   const logout = useCallback(() => {
-    tokenStore.clear();
-    localStorage.removeItem(USER_KEY);
+    sessionStore.clear();
     setUser(null);
   }, []);
 
@@ -44,8 +33,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       isAdmin: user?.role === 'ADMIN',
-      login: async (email, password) => startSession(await api.login(email, password)),
-      register: async (name, email, password) => startSession(await api.register(name, email, password)),
+      login: async (email, password, remember = true) => startSession(await api.login(email, password), remember),
+      register: async (name, email, password, remember = true) =>
+        startSession(await api.register(name, email, password), remember),
       logout,
     }),
     [user, startSession, logout],

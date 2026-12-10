@@ -1,13 +1,8 @@
 import type { Booking, Category, EventItem, User } from './types';
 
-const TOKEN_KEY = 'tickethub.token';
-const API_BASE = import.meta.env.VITE_API_URL ?? '';
+import { sessionStore } from './session';
 
-export const tokenStore = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
-};
+const API_BASE = import.meta.env.VITE_API_URL ?? '';
 
 /** An error returned by the API, carrying its stable `code` and HTTP status. */
 export class ApiError extends Error {
@@ -27,7 +22,7 @@ export const setUnauthorizedHandler = (fn: () => void) => {
 };
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = tokenStore.get();
+  const token = sessionStore.load()?.token;
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/api${path}`, {
