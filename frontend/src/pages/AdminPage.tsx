@@ -10,7 +10,7 @@ import { api, type EventInput } from '../lib/api';
 import { eventImage } from '../lib/eventImages';
 import { dateParts, formatPrice } from '../lib/format';
 import { categoriesIn, titleCase, type EventItem } from '../lib/types';
-import type { ComponentType, ReactNode, SVGProps } from 'react';
+import { BannerButton, PageBanner, StatTile } from '../components/PageHeader';
 
 type DialogState =
   | { kind: 'create' }
@@ -71,34 +71,27 @@ export function AdminPage() {
 
   return (
     <div className="space-y-6 pt-8 sm:space-y-8">
-      {/* Banner */}
-      <section className="relative isolate animate-fade-up overflow-hidden rounded-[2rem] bg-[#1e1036] px-6 py-8 text-white shadow-xl shadow-violet-900/20 sm:px-10 sm:py-10">
-        <img src="/images/crowd.jpg" alt="" aria-hidden className="absolute inset-0 -z-10 size-full object-cover object-[50%_65%] opacity-50" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#2e1065_15%,rgb(76_29_149/0.85)_55%,rgb(124_58_237/0.35))]" aria-hidden />
-        <div className="absolute -right-16 -top-24 -z-10 size-72 rounded-full bg-[#d946ef]/30 blur-3xl" aria-hidden />
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#fff]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#ede9fe] ring-1 ring-[#fff]/20 backdrop-blur">
-              <ShieldIcon className="size-3.5" /> Admin console
-            </span>
-            <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">Manage events</h1>
-            <p className="mt-2 max-w-xl text-[#ddd6fe]">Create and edit events, release more seats, or take an event down. Seat counts update live.</p>
-          </div>
-          <button
-            onClick={() => setDialog({ kind: 'create' })}
-            className="inline-flex shrink-0 items-center gap-2 self-start rounded-2xl bg-[#fff] px-5 py-3.5 font-bold text-[#5b21b6] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:shadow-xl sm:self-auto"
-          >
+      <PageBanner
+        badge={
+          <>
+            <ShieldIcon className="size-3.5" /> Admin console
+          </>
+        }
+        title="Manage events"
+        subtitle="Create and edit events, release more seats, or take an event down. Seat counts update live."
+        action={
+          <BannerButton onClick={() => setDialog({ kind: 'create' })}>
             <PlusIcon className="size-5" /> New event
-          </button>
-        </div>
-      </section>
+          </BannerButton>
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-        <Stat icon={CalendarIcon} tone="bg-violet-100 text-violet-600" label="Upcoming events" value={stats.count.toString()} hint={`${categories.length} categories`} />
-        <Stat icon={SeatIcon} tone="bg-sky-50 text-sky-700" label="Open seats" value={stats.seats.toLocaleString('en-IN')} hint="across all events" />
-        <Stat icon={WalletIcon} tone="bg-emerald-50 text-emerald-700" label="Unsold seat value" value={formatPrice(stats.value)} hint="if every open seat sells" />
-        <Stat
+        <StatTile icon={CalendarIcon} tone="bg-violet-100 text-violet-600" label="Upcoming events" value={stats.count.toString()} hint={`${categories.length} categories`} />
+        <StatTile icon={SeatIcon} tone="bg-sky-50 text-sky-700" label="Open seats" value={stats.seats.toLocaleString('en-IN')} hint="across all events" />
+        <StatTile icon={WalletIcon} tone="bg-emerald-50 text-emerald-700" label="Unsold seat value" value={formatPrice(stats.value)} hint="if every open seat sells" />
+        <StatTile
           icon={BoltIcon}
           tone="bg-amber-100 text-amber-600"
           label="Need attention"
@@ -345,42 +338,5 @@ function StatusPill({ status, seats }: { status: StockStatus; seats: number }) {
         {seats > 0 ? `${seats.toLocaleString('en-IN')} seat${seats === 1 ? '' : 's'} left` : 'No seats left'}
       </p>
     </div>
-  );
-}
-
-function Stat({
-  icon: Icon,
-  tone,
-  label,
-  value,
-  hint,
-  onClick,
-}: {
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
-  tone: string;
-  label: string;
-  value: string;
-  hint: string;
-  onClick?: () => void;
-}) {
-  const body: ReactNode = (
-    <>
-      <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${tone}`}>
-        <Icon className="size-6" />
-      </span>
-      <span className="min-w-0 text-left">
-        <span className="block text-xs font-semibold text-zinc-500">{label}</span>
-        <span className="mt-0.5 block truncate text-xl font-extrabold sm:text-2xl tracking-tight text-zinc-900">{value}</span>
-        <span className="block truncate text-xs text-zinc-400">{hint}</span>
-      </span>
-    </>
-  );
-  const cls = 'flex w-full animate-fade-up flex-col items-start gap-3 rounded-3xl border border-zinc-200/80 bg-white p-4 shadow-sm shadow-zinc-900/5 sm:flex-row sm:items-center sm:gap-4 sm:p-5';
-  return onClick ? (
-    <button onClick={onClick} className={`${cls} transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md`}>
-      {body}
-    </button>
-  ) : (
-    <div className={cls}>{body}</div>
   );
 }

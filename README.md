@@ -7,7 +7,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 | **Backend** | Node.js · TypeScript · Express · Prisma · SQLite · JWT · Zod |
 | **Frontend** | React 19 · TypeScript · Tailwind CSS v4 · React Router · Vite |
 | **Testing** | Vitest · Supertest (API, against a real SQLite DB) · Testing Library (UI) |
-| **Tests** | **112 passing** (73 API + 39 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
+| **Tests** | **115 passing** (73 API + 42 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
 
 ---
 
@@ -32,7 +32,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 - A dashboard of upcoming events, soonest first, shown as ticket-style cards with live seat counts and a "Only 3 left!" warning when stock is low.
 - Search by name as you type (debounced), filter by category chips, and open a filter panel for **venue, date range and price range**.
 - A **Book** dialog with a ticket stepper limited to 1 and the seats available, plus a live total. The button is disabled with a clear label when the event is **Sold out** or has **Already started**.
-- **My bookings**, split into *Upcoming* and *Past & cancelled* tabs, with spend/ticket stats and a confirm step before **Cancel**.
+- **My bookings**, split into *Upcoming* and *Past & cancelled* tabs. Each booking is a tear-off ticket with a countdown ("Tomorrow", "In 4 days"), a booking reference and the price per ticket. A banner shows your next event, stats cover tickets held, spend and cancellations, and **Cancel** asks for confirmation first.
 
 **For admins**
 - An admin console listing every upcoming event, with **create, edit, delete** and **add seats**. It shows live stats (open seats, unsold seat value, events that need attention), search by name, code or venue, status tabs (On sale / Selling fast / Sold out) with counts, and category chips. Sold-out rows put **Release seats** first.
@@ -114,7 +114,7 @@ To run on **PostgreSQL**, change `provider` in `prisma/schema.prisma` to `"postg
 ```bash
 cd backend  && npm test             # 73 API tests against a real SQLite test DB
 cd backend  && npm run test:coverage
-cd frontend && npm test             # 39 component, domain-rule, session, theme, admin-filter and API-client tests
+cd frontend && npm test             # 42 component, domain-rule, session, theme, admin-filter, countdown and API-client tests
 ```
 
 The backend suite uses a separate `test.db` and truncates tables before every test, so tests are isolated and repeatable. The full verbatim output is in **[docs/test-report.md](docs/test-report.md)**.
