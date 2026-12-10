@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookability, canCancel, MAX_TICKETS_PER_BOOKING } from './eventRules';
+import { bookability, canCancel } from './eventRules';
 import { makeBooking, makeEvent } from '../test/factories';
 
 const now = new Date('2027-01-01T12:00:00Z');
@@ -22,8 +22,8 @@ describe('bookability', () => {
     expect(bookability(started, now)).toMatchObject({ canBook: false, reason: 'STARTED' });
   });
 
-  it('caps a single booking at a sensible maximum', () => {
-    expect(bookability(makeEvent({ seatsAvailable: 5000 }), now).maxTickets).toBe(MAX_TICKETS_PER_BOOKING);
+  it('lets a single booking take every seat left, with no extra cap', () => {
+    expect(bookability(makeEvent({ seatsAvailable: 5000 }), now).maxTickets).toBe(5000);
   });
 });
 
