@@ -41,29 +41,31 @@ export async function listUpcoming() {
   return searchEvents({});
 }
 
-/** Searches upcoming events. Text filters are case-insensitive substring matches. */
-export async function searchEvents(q: SearchEventsQuery) {
-  const now = new Date();
+/** Translates search filters into a Prisma query. Only events that have not started are included. */
+function buildSearchWhere(q: SearchEventsQuery, now = new Date()): Prisma.EventWhereInput {
   const from = q.from && q.from > now ? q.from : now;
-
-  const where: Prisma.EventWhereInput = {
-    dateTime: { gte: from, ...(q.to ? { lte: q.to } : {}) },
-    ...(q.category ? { category: q.category } : {}),
-    ...(q.minPrice !== undefined || q.maxPrice !== undefined
+  const price =
+    q.minPrice !== undefined || q.maxPrice !== undefined
       ? {
-          ticketPriceCents: {
-            ...(q.minPrice !== undefined ? { gte: toCents(q.minPrice) } : {}),
-            ...(q.maxPrice !== undefined ? { lte: toCents(q.maxPrice) } : {}),
-          },
+          ...(q.minPrice !== undefined ? { gte: toCents(q.minPrice) } : {}),
+          ...(q.maxPrice !== undefined ? { lte: toCents(q.maxPrice) } : {}),
         }
-      : {}),
-  };
+      : undefined;
 
-  const events = await prisma.event.findMany({ where, orderBy: { dateTime: 'asc' } });
-  // SQLite's LIKE via Prisma is not case-insensitive for every collation, so text filters run here.
-  const contains = (haystack: string, needle?: string) =>
-    !needle || haystack.toLowerCase().includes(needle.toLowerCase());
-  return events.filter((e) => contains(e.name, q.name) && contains(e.venue, q.venue)).map(toEventDto);
+  return {
+    dateTime: { gte: from, ...(q.to ? { lte: q.to } : {}) },
+    // SQLite LIKE (used by `contains`) is case-insensitive for ASCII text.
+    ...(q.name ? { name: { contains: q.name } } : {}),
+    ...(q.venue ? { venue: { contains: q.venue } } : {}),
+    ...(q.category ? { category: q.category } : {}),
+    ...(price ? { ticketPriceCents: price } : {}),
+  };
+}
+
+/** Searches upcoming events by name, venue, category, date range and price range, soonest first. */
+export async function searchEvents(q: SearchEventsQuery) {
+  const events = await prisma.event.findMany({ where: buildSearchWhere(q), orderBy: { dateTime: 'asc' } });
+  return events.map(toEventDto);
 }
 
 export async function updateEvent(id: string, input: UpdateEventInput) {
