@@ -1,0 +1,214 @@
+# TicketHub: Event Ticket Booking System
+
+A full-stack event ticketing app, built test-first. Users browse and search upcoming concerts, conferences, sports and theatre, book tickets, and cancel them before the event starts. Admins create, edit and delete events and add seats.
+
+| | |
+|---|---|
+| **Backend** | Node.js · TypeScript · Express · Prisma · SQLite · JWT · Zod |
+| **Frontend** | React 19 · TypeScript · Tailwind CSS v4 · React Router · Vite |
+| **Testing** | Vitest · Supertest (API, against a real SQLite DB) · Testing Library (UI) |
+| **Tests** | **86 passing** (65 API + 21 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
+
+---
+
+## Contents
+
+1. [Features](#features)
+2. [Screenshots](#screenshots)
+3. [Getting started](#getting-started)
+4. [Running the tests](#running-the-tests)
+5. [API reference](#api-reference)
+6. [Architecture and design decisions](#architecture-and-design-decisions)
+7. [How the business rules are enforced](#how-the-business-rules-are-enforced)
+8. [Development process (TDD)](#development-process-tdd)
+9. [My AI Usage](#my-ai-usage)
+
+---
+
+## Features
+
+**For everyone**
+- Register and log in (JWT). Sessions survive refresh, and an expired token logs you out cleanly.
+- A dashboard of upcoming events, soonest first, shown as ticket-style cards with live seat counts and a "Only 3 left!" warning when stock is low.
+- Search by name as you type (debounced), filter by category chips, and open a filter panel for **venue, date range and price range**.
+- A **Book** dialog with a ticket stepper limited to 1 and the seats available, plus a live total. The button is disabled with a clear label when the event is **Sold out** or has **Already started**.
+- **My bookings**, split into *Upcoming* and *Past & cancelled* tabs, with spend/ticket stats and a confirm step before **Cancel**.
+
+**For admins**
+- An admin console listing every upcoming event, with **create, edit, delete** and **add seats**.
+- Server-side rules such as duplicate event codes appear inline in the form, in plain language.
+
+**Quality details**
+- One consistent error contract, `{ error: { code, message, details? } }`, so the UI can branch on `code` and show `message`.
+- Accessible modals (Escape, backdrop click, focus moved inside, scroll lock), `aria-live` toasts, and labelled controls.
+- Responsive layout from mobile to desktop. Loading, empty and error states on every page.
+
+## Screenshots
+
+> Captured from the running app (`docs/screenshots/`).
+
+| Login | Events dashboard |
+|---|---|
+| ![Login](docs/screenshots/login.png) | ![Events](docs/screenshots/events.png) |
+| **Booking dialog** | **My bookings** |
+| ![Booking](docs/screenshots/booking.png) | ![My bookings](docs/screenshots/my-bookings.png) |
+| **Admin console** | **Mobile** |
+| ![Admin](docs/screenshots/admin.png) | ![Mobile](docs/screenshots/mobile.png) |
+
+## Getting started
+
+**Prerequisites:** Node.js 20+ and npm. No database server is needed: SQLite runs from a file.
+
+### 1. Backend (API on http://localhost:4000)
+
+```bash
+cd backend
+npm install
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+npx prisma db push          # creates dev.db from the Prisma schema
+npm run db:seed             # creates the admin account and demo events
+npm run dev
+```
+
+### 2. Frontend (SPA on http://localhost:5173)
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The Vite dev server proxies `/api` to the backend, so no CORS setup is needed.
+
+### Accounts
+
+| Role | How to get one |
+|---|---|
+| **Admin** | `admin@example.com` / `Admin@12345` (created by the seed; change via `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env`) |
+| **User** | Register from the app. Registration always creates a regular user: a client cannot make itself an admin. |
+
+The seed includes a nearly sold-out event (3 seats) and a sold-out one, so every UI state can be seen straight away.
+
+### Environment variables (`backend/.env`)
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | SQLite file. `?connection_limit=1` is intentional (see [design decisions](#architecture-and-design-decisions)) |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | Token signing key and lifetime |
+| `PORT`, `CLIENT_ORIGIN` | API port and the origin allowed by CORS |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credentials for the seeded admin |
+
+To run on **PostgreSQL**, change `provider` in `prisma/schema.prisma` to `"postgresql"` and point `DATABASE_URL` at your database. No application code changes.
+
+## Running the tests
+
+```bash
+cd backend  && npm test             # 65 API tests against a real SQLite test DB
+cd backend  && npm run test:coverage
+cd frontend && npm test             # 21 component and domain-rule tests
+```
+
+The backend suite uses a separate `test.db` and truncates tables before every test, so tests are isolated and repeatable. The full verbatim output is in **[docs/test-report.md](docs/test-report.md)**.
+
+## API reference
+
+All endpoints except auth need `Authorization: Bearer <token>`. 🔒 = admin only.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | `{ name, email, password }` → `{ token, user }` |
+| POST | `/api/auth/login` | `{ email, password }` → `{ token, user }` |
+| GET | `/api/events` | Upcoming events, soonest first |
+| GET | `/api/events/search` | Query: `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice` (all optional, combinable) |
+| POST 🔒 | `/api/events` | Create an event |
+| PUT 🔒 | `/api/events/:id` | Partial update |
+| DELETE 🔒 | `/api/events/:id` | Delete an event (and its bookings) |
+| POST | `/api/events/:id/book` | `{ "tickets": 2 }` → booking |
+| POST 🔒 | `/api/events/:id/add-seats` | `{ "seats": 50 }` → updated event |
+| GET | `/api/bookings/me` | The caller's bookings, newest first |
+| POST | `/api/bookings/:id/cancel` | Cancel your own booking |
+
+**Event:** `id, code, name, venue, category (concert|conference|sports|theatre), dateTime, ticketPrice, seatsAvailable, description`
+**Booking:** `id, tickets, totalPrice, status (CONFIRMED|CANCELLED), bookedAt, cancelledAt, event`
+
+**Error codes:** `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `EMAIL_TAKEN`, `EVENT_CODE_TAKEN`, `NOT_ENOUGH_SEATS`, `EVENT_ALREADY_STARTED`, `ALREADY_CANCELLED` (409).
+
+## Architecture and design decisions
+
+```
+backend/src
+├── app.ts                 # createApp(): wiring only, no listen(), so tests drive it in-process
+├── routes/                # HTTP layer: parse input with Zod, call a service, shape the status code
+├── services/              # Business rules: auth, tokens, events, bookings
+├── middleware/            # requireAuth, requireAdmin, error handler
+├── validation/            # Zod schemas: the single source of input rules
+├── errors/AppError.ts     # Domain error carrying HTTP status and a stable code
+└── utils/                 # money (cents ↔ decimal), asyncHandler
+
+frontend/src
+├── lib/                   # api client, types, eventRules (bookability/canCancel), formatting
+├── auth/                  # AuthContext: session state and auto-logout on 401
+├── components/            # EventCard, BookingDialog, BookingCard, SearchFilters, dialogs, ui kit
+└── pages/                 # Auth, Events, My bookings, Admin
+```
+
+Decisions worth calling out:
+
+- **No overselling, even under concurrency.** Booking does not "read seats, check, then write". Its first statement is a guarded conditional update: `UPDATE event SET seats = seats - n WHERE id = ? AND seats >= n AND dateTime > now`. If two requests race for the last seats, the loser updates zero rows and is rejected. The row is read only afterwards, to explain *why* (sold out, started or missing). Cancellation uses the same pattern (`WHERE status = 'CONFIRMED' AND userId = ?`), so racing cancels return the seats exactly once. Both behaviours have tests that fire parallel requests.
+- **`connection_limit=1` on SQLite.** The concurrency test first failed with lock timeouts: Prisma's parallel interactive transactions on separate SQLite connections block each other. SQLite has a single writer anyway, so one pooled connection makes transactions queue instead of colliding. On PostgreSQL the conditional update alone is enough, because of row-level locks.
+- **Money as integer cents.** Stored as `ticketPriceCents` / `totalPriceCents` to avoid floating-point drift; the API exposes decimal amounts.
+- **Price frozen at booking.** `totalPrice` is computed from the price at the moment of booking. A test changes the event price afterwards and checks that the booking total is unchanged.
+- **Case-insensitive uniqueness.** Event codes are normalised to upper case and emails to lower case before they hit the unique index, so `dup-1` and `DUP-1` collide as users would expect.
+- **Security by default.** Roles cannot be self-assigned. Login returns the same error for an unknown email and a wrong password, so it cannot be used to discover accounts. Passwords are bcrypt-hashed. Unexpected errors return a generic 500 with no internals, and a test enforces this.
+- **Rules in two places, one source of truth.** The UI mirrors the booking rules (`bookability`, `canCancel`) so it can disable buttons up front, but the API enforces every rule independently and the UI shows the server's message when they disagree.
+
+## How the business rules are enforced
+
+| Rule from the brief | Where | Proven by |
+|---|---|---|
+| Unique event code (create and update) | `eventService.assertCodeAvailable` + DB unique index | `events.test.ts`: duplicate code on create and update, case-insensitive, keeping own code allowed |
+| Tickets: whole number ≥ 1, ≤ seats available; seats unchanged on failure | `bookingSchemas` + guarded update | `bookings.test.ts`: zero, negative, fractional, string, missing, too many, and the concurrent race |
+| No booking past events | Guarded update `dateTime > now` | `rejects booking an event that has already started` |
+| Booking record (user, event, tickets, total at time of booking, booked at, status) | `Booking` model + `bookTickets` | `books tickets…`, `keeps the total at the price paid…` |
+| Cancel: owner only, before start, returns seats, not twice | `cancelBooking` guarded update | Five cancellation tests, including a concurrent double-cancel |
+| Admin-only writes | `requireAdmin` | A 403 test on every admin endpoint |
+
+## Development process (TDD)
+
+The commit history follows **red → green → refactor**. Each feature starts with a `test:` commit containing failing tests, then a `feat:` commit that makes them pass, plus `refactor:` commits where the design improved with tests staying green:
+
+```
+test: specify registration and login behaviour (red)
+feat: implement registration and login with JWT (green)
+test: specify event CRUD, search and admin authorisation (red)
+feat: implement event CRUD, search and auth/admin guards (green)
+refactor: push event search filters down into the database query
+test: specify booking, add-seats, my-bookings and cancellation rules (red)
+feat: implement booking, add-seats, my-bookings and cancellation (green)
+test(web): …booking UI rules (red)  →  feat(web): … (green)
+```
+
+`git log --oneline` shows the full history.
+
+## My AI Usage
+
+### Tools
+- **Claude Code** (Anthropic, model Claude Opus 5.5), run as an agent in VS Code with access to the terminal and the repository.
+
+### How I used it
+I used Claude Code as a pair programmer for the whole build. I gave it the assessment brief and directed the approach; it proposed designs, wrote tests and code, ran the suites and reported back. In particular:
+
+- **Planning and stack choice.** It checked my machine first (no PostgreSQL or Docker installed) and suggested SQLite through Prisma, which the brief allows and which lets a reviewer run the project with zero setup. The schema is written so that moving to Postgres means changing one line.
+- **Writing the tests first.** For each feature the failing tests were written and committed before the implementation. I made sure the tests encode *every* business rule from the brief, including the edge cases that are easy to miss: fractional and string ticket counts, keeping seats unchanged on rejection, price frozen at booking time, case-insensitive duplicate codes, and identical login errors to prevent account enumeration.
+- **Debugging a real concurrency bug.** I asked for a test that fires parallel bookings at the last seats. It failed with Prisma "socket timeout" errors. Instead of raising the timeout, we got the underlying error, found that parallel SQLite transactions were blocking each other's locks, restructured booking and cancellation to "write first, diagnose after" with guarded conditional updates, and set `connection_limit=1`. The test now passes reliably.
+- **Refactoring under test.** Moving search filtering from in-memory into the database query was done as its own commit, with the existing tests proving behaviour did not change.
+- **Frontend.** Generating the React components, Tailwind design system and component tests, again test-first for the logic that matters (when Book and Cancel are allowed, ticket stepper limits).
+- **Documentation.** Drafting this README and generating the test report from real test output.
+
+Every commit where AI was involved carries a `Co-Authored-By` trailer. The complete, unedited chat history is in [`prompts/`](prompts/).
+
+### Reflection
+<!-- TODO (author): rewrite this in your own words before submitting. -->
+AI made me much faster at the parts that are mostly typing (boilerplate, Tailwind markup, test scaffolding), which left more of my attention for design: which rules matter, which edge cases to test, and how to keep the booking flow safe under concurrent requests. The most valuable moment was the failing concurrency test. The AI's first fix (reordering the transaction) did not work, and reading the real error instead of guessing is what led to the correct fix. AI output still has to be reviewed: during the build, for example, a red-phase commit message claimed a UI test that did not exist yet, and it was corrected by writing that test before the component. TDD turned out to be a good fit for working with AI, because the tests make every generated change easy to verify.
