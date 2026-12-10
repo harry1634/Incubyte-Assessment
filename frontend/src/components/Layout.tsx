@@ -5,12 +5,23 @@ import { useAuth } from '../auth/AuthContext';
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive ? 'bg-white/10 text-white' : 'text-zinc-400 hover:text-white'}`;
 
-export function Logo() {
+export function Logo({
+  tone = 'dark',
+  size = 'md',
+  className = '',
+}: {
+  tone?: 'dark' | 'light';
+  size?: 'md' | 'lg';
+  className?: string;
+}) {
   return (
-    <Link to="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white">
-      <img src="/favicon.svg" alt="" className="size-8" />
+    <Link
+      to="/"
+      className={`flex items-center gap-2.5 font-extrabold tracking-tight ${size === 'lg' ? 'text-[1.7rem]' : 'text-lg'} ${tone === 'light' ? 'text-zinc-900' : 'text-white'} ${className}`}
+    >
+      <img src="/favicon.svg" alt="" className={size === 'lg' ? 'size-11' : 'size-8'} />
       <span>
-        Ticket<span className="text-gradient">Hub</span>
+        Ticket<span className={tone === 'light' ? 'text-violet-600' : 'text-gradient'}>Hub</span>
       </span>
     </Link>
   );

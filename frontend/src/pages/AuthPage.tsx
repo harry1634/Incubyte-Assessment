@@ -1,10 +1,20 @@
-import { useState } from 'react';
+import { useState, type ComponentType, type InputHTMLAttributes, type SVGProps } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import {
+  BoltIcon,
+  CalendarCheckIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LockIcon,
+  MailIcon,
+  TicketIcon,
+  UserIcon,
+} from '../components/icons';
 import { Logo } from '../components/Layout';
-import { Alert, Button, Field } from '../components/ui';
+import { Spinner } from '../components/ui';
 
-/** Login and registration share one layout; `mode` decides which form is shown. */
+/** Login and registration share one light, editorial layout; `mode` decides which form is shown. */
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const { login, register } = useAuth();
   const navigate = useNavigate();
@@ -12,6 +22,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const isLogin = mode === 'login';
 
   const update = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -33,113 +44,191 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <div className="grid flex-1 lg:grid-cols-[1.1fr_1fr]">
-      <Showcase />
+    <div className="surface-light relative flex flex-1 overflow-hidden bg-white text-zinc-900">
+      {/* Soft background washes */}
+      <div className="pointer-events-none absolute -left-40 -top-40 size-[36rem] rounded-full bg-violet-100/70 blur-3xl" aria-hidden />
+      <div className="pointer-events-none absolute -bottom-48 right-[-10rem] size-[34rem] rounded-full bg-indigo-50 blur-3xl" aria-hidden />
 
-      <section className="flex items-center justify-center px-5 py-12 sm:px-10">
-        <div className="w-full max-w-sm animate-fade-up">
-          <div className="mb-8 lg:hidden">
-            <Logo />
+      <div className="relative mx-auto grid w-full max-w-[90rem] items-center gap-10 px-5 py-8 sm:px-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-14 lg:py-10 xl:grid-cols-[minmax(0,1fr)_28rem]">
+        {/* Pitch + collage; the feature row runs under both on wide screens, as in a magazine spread */}
+        <section className="hidden animate-fade-up items-center gap-x-6 lg:grid xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+          <div>
+            <Logo tone="light" size="lg" />
+            <span className="mt-10 inline-flex w-fit items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-sm font-medium text-zinc-700 shadow-sm">
+              <span className="size-2 rounded-full bg-emerald-500 shadow-[0_0_0_3px] shadow-emerald-500/20" />
+              Live seat availability
+            </span>
+            <h1 className="mt-7 text-5xl font-extrabold leading-[1.04] tracking-tight text-zinc-950 xl:text-[3.7rem]">
+              Your next great night out is one{' '}
+              <span className="bg-gradient-to-r from-violet-600 via-violet-500 to-fuchsia-400 bg-clip-text text-transparent">
+                tap away.
+              </span>
+            </h1>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-zinc-600">
+              Concerts, conferences, sports and theatre. Grab seats before they sell out and manage every booking in one place.
+            </p>
           </div>
-          <h2 className="text-3xl font-extrabold text-white">{isLogin ? 'Welcome back' : 'Create your account'}</h2>
-          <p className="mt-2 text-sm text-zinc-400">
-            {isLogin ? 'Log in to book and manage your tickets.' : 'It takes less than a minute.'}
-          </p>
 
-          <form onSubmit={submit} className="mt-8 space-y-4" noValidate={false}>
-            {!isLogin && <Field label="Full name" value={form.name} onChange={update('name')} required autoComplete="name" />}
-            <Field label="Email" type="email" value={form.email} onChange={update('email')} required autoComplete="email" />
-            <Field
-              label="Password"
-              type="password"
-              value={form.password}
-              onChange={update('password')}
-              required
-              minLength={isLogin ? undefined : 8}
-              autoComplete={isLogin ? 'current-password' : 'new-password'}
-              hint={isLogin ? undefined : 'At least 8 characters'}
-            />
-            {error && <Alert>{error}</Alert>}
-            <Button type="submit" loading={submitting} className="w-full py-3">
-              {isLogin ? 'Log in' : 'Create account'}
-            </Button>
-          </form>
+          <Collage />
 
-          <p className="mt-6 text-center text-sm text-zinc-400">
-            {isLogin ? 'New here? ' : 'Already have an account? '}
-            <Link to={isLogin ? '/register' : '/login'} className="font-semibold text-violet-300 hover:text-violet-200">
-              {isLogin ? 'Create an account' : 'Log in'}
-            </Link>
-          </p>
-        </div>
-      </section>
+          <ul className="mt-12 grid max-w-2xl grid-cols-3 gap-8 xl:col-span-2 xl:mt-4">
+            <Feature icon={TicketIcon} title="No overselling" body="Seats are locked atomically" />
+            <Feature icon={BoltIcon} title="Instant booking" body="Confirmed in one click" />
+            <Feature icon={CalendarCheckIcon} title="Free cancellation" body="Until the doors open" />
+          </ul>
+        </section>
+
+        {/* Form card */}
+        <section className="mx-auto w-full max-w-md animate-fade-up lg:max-w-none">
+          <div className="mb-8 flex flex-col items-center gap-6 lg:hidden">
+            <Logo tone="light" />
+            <PhotoStrip />
+          </div>
+          <div className="rounded-[1.75rem] border border-zinc-200/80 bg-white/90 p-7 shadow-[0_24px_60px_-20px_rgba(76,29,149,0.18)] backdrop-blur sm:p-10">
+            <h2 className="text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl">
+              {isLogin ? 'Welcome back' : 'Create your account'}
+            </h2>
+            <p className="mt-2 text-zinc-500">
+              {isLogin ? 'Log in to book and manage your tickets.' : 'Start booking in less than a minute.'}
+            </p>
+
+            <form onSubmit={submit} className="mt-8 space-y-5">
+              {!isLogin && (
+                <AuthField
+                  label="Full name"
+                  icon={UserIcon}
+                  value={form.name}
+                  onChange={update('name')}
+                  required
+                  autoComplete="name"
+                  placeholder="Ada Lovelace"
+                />
+              )}
+              <AuthField
+                label="Email"
+                icon={MailIcon}
+                type="email"
+                value={form.email}
+                onChange={update('email')}
+                required
+                autoComplete="email"
+                placeholder="you@example.com"
+              />
+              <AuthField
+                label="Password"
+                icon={LockIcon}
+                type={showPassword ? 'text' : 'password'}
+                value={form.password}
+                onChange={update('password')}
+                required
+                minLength={isLogin ? undefined : 8}
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
+                placeholder={isLogin ? '••••••••' : 'At least 8 characters'}
+                trailing={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((s) => !s)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700"
+                  >
+                    {showPassword ? <EyeOffIcon className="size-5" /> : <EyeIcon className="size-5" />}
+                  </button>
+                }
+              />
+
+              {error && (
+                <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-600 py-4 text-base font-semibold text-white shadow-lg shadow-violet-600/25 transition hover:bg-violet-700 focus-visible:outline-violet-600 disabled:opacity-60"
+              >
+                {submitting && <Spinner className="size-5" />}
+                {isLogin ? 'Log in' : 'Create account'}
+              </button>
+            </form>
+
+            <p className="mt-7 text-center text-zinc-500">
+              {isLogin ? 'New here? ' : 'Already have an account? '}
+              <Link to={isLogin ? '/register' : '/login'} className="font-semibold text-violet-600 hover:text-violet-700">
+                {isLogin ? 'Create an account' : 'Log in'}
+              </Link>
+            </p>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
 
-/** The left-hand brand panel: an aurora backdrop, the pitch, and a sample ticket. */
-function Showcase() {
+type IconType = ComponentType<SVGProps<SVGSVGElement>>;
+
+function AuthField({
+  label,
+  icon: Icon,
+  trailing,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & { label: string; icon: IconType; trailing?: React.ReactNode }) {
+  const id = `auth-${label.toLowerCase().replace(/\s+/g, '-')}`;
   return (
-    <aside className="relative m-3 hidden overflow-hidden rounded-[2rem] border border-white/10 bg-ink-900 p-12 lg:flex lg:flex-col lg:justify-between xl:p-16">
-      <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_left,black_20%,transparent_70%)]" aria-hidden />
-      <div className="absolute -left-32 -top-40 size-[34rem] rounded-full bg-violet-600/25 blur-[110px]" aria-hidden />
-      <div className="absolute -bottom-40 right-[-6rem] size-[30rem] rounded-full bg-indigo-500/20 blur-[110px]" aria-hidden />
-      <div className="absolute bottom-24 left-1/3 size-64 rounded-full bg-amber-400/10 blur-[90px]" aria-hidden />
-
-      <div className="relative">
-        <Logo />
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-bold uppercase tracking-wide text-zinc-800">
+        {label}
+      </label>
+      <div className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-4 transition focus-within:border-violet-500 focus-within:ring-4 focus-within:ring-violet-500/10">
+        <Icon className="size-5 shrink-0 text-zinc-500" />
+        <input
+          id={id}
+          {...props}
+          className="min-w-0 flex-1 bg-transparent py-3.5 text-base text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
+        />
+        {trailing}
       </div>
-
-      <div className="relative">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-zinc-300">
-          <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px] shadow-emerald-400" />
-          Live seat availability
-        </span>
-        <h1 className="mt-6 max-w-lg text-5xl font-extrabold leading-[1.05] tracking-tight text-white xl:text-6xl">
-          Your next great night out is <span className="text-gradient">one tap away.</span>
-        </h1>
-        <p className="mt-5 max-w-md text-lg leading-relaxed text-zinc-400">
-          Concerts, conferences, sports and theatre. Grab seats before they sell out and manage every booking in one place.
-        </p>
-
-        <SampleTicket />
-      </div>
-
-      <dl className="relative grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-6">
-        {[
-          ['No overselling', 'Seats are locked atomically'],
-          ['Instant booking', 'Confirmed in one click'],
-          ['Free cancellation', 'Until the doors open'],
-        ].map(([title, sub]) => (
-          <div key={title}>
-            <dt className="text-sm font-semibold text-white">{title}</dt>
-            <dd className="mt-0.5 text-xs text-zinc-500">{sub}</dd>
-          </div>
-        ))}
-      </dl>
-    </aside>
+    </div>
   );
 }
 
-function SampleTicket() {
+function Feature({ icon: Icon, title, body }: { icon: IconType; title: string; body: string }) {
   return (
-    <div className="mt-10 flex max-w-md rotate-[-2deg] overflow-hidden rounded-2xl border border-white/10 bg-ink-800/90 shadow-2xl shadow-black/50 backdrop-blur" aria-hidden>
-      <div className="flex w-20 flex-col items-center justify-center bg-gradient-to-b from-violet-500 to-violet-800 py-4 text-white">
-        <span className="text-[10px] font-semibold tracking-widest opacity-80">SAT</span>
-        <span className="text-3xl font-extrabold leading-none">14</span>
-        <span className="text-[10px] font-semibold tracking-widest opacity-80">DEC</span>
-      </div>
-      <div className="ticket-notch flex flex-1 items-center justify-between gap-4 border-l-2 border-dashed border-ink-950/70 px-5 py-4">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-300">Concert</p>
-          <p className="font-bold text-white">Neon Nights Live</p>
-          <p className="text-xs text-zinc-500">Skyline Arena · 8:00 pm</p>
-        </div>
-        <div className="text-right">
-          <p className="text-[11px] text-zinc-500">2 tickets</p>
-          <p className="font-extrabold text-amber-200">₹2,998</p>
-        </div>
-      </div>
+    <li>
+      <span className="grid size-12 place-items-center rounded-2xl bg-violet-50 text-violet-600 ring-1 ring-violet-100">
+        <Icon className="size-6" />
+      </span>
+      <p className="mt-4 font-bold text-zinc-900">{title}</p>
+      <p className="mt-1 text-sm text-zinc-500">{body}</p>
+    </li>
+  );
+}
+
+/** Compact version of the collage for small screens. */
+function PhotoStrip() {
+  const img = 'h-24 w-24 rounded-2xl border-4 border-white object-cover shadow-xl shadow-violet-900/15 sm:h-28 sm:w-28';
+  return (
+    <div className="flex items-center" aria-hidden>
+      <img src="/images/concert.jpg" alt="" className={`${img} -rotate-6`} />
+      <img src="/images/theatre.jpg" alt="" className={`${img} z-10 -mx-4 -translate-y-2 rotate-3`} />
+      <img src="/images/stadium.jpg" alt="" className={`${img} rotate-6`} />
+    </div>
+  );
+}
+
+/** Three tilted event photos over a soft violet blob. Decorative, so hidden from screen readers. */
+function Collage() {
+  const photo = 'absolute overflow-hidden rounded-[1.75rem] border-[5px] border-white object-cover shadow-2xl shadow-violet-900/20';
+  return (
+    <div className="relative mx-auto hidden aspect-[4/5] w-full max-w-md xl:block" aria-hidden>
+      <div className="absolute left-[8%] top-[22%] size-[80%] rounded-full bg-gradient-to-br from-violet-200/80 to-indigo-100/60 blur-[2px]" />
+      <svg className="absolute right-[18%] top-[1%] w-12 text-violet-500" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
+        <path d="M10 6 6 16M24 14l-12 8M30 26H16" />
+      </svg>
+
+      <img src="/images/stadium.jpg" alt="" className={`${photo} right-0 top-[24%] h-[46%] w-[42%] rotate-[8deg]`} />
+      <img src="/images/concert.jpg" alt="" className={`${photo} left-0 top-[8%] h-[52%] w-[66%] -rotate-[8deg] object-[60%_50%]`} />
+      <img src="/images/theatre.jpg" alt="" className={`${photo} bottom-[4%] left-[22%] h-[42%] w-[56%] rotate-[5deg]`} />
     </div>
   );
 }
