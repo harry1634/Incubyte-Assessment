@@ -4,7 +4,7 @@ import { BookingDialog } from '../components/BookingDialog';
 import { CategoryTiles } from '../components/CategoryTiles';
 import { EventCard } from '../components/EventCard';
 import { EventCardSkeleton } from '../components/EventCardSkeleton';
-import { Hero } from '../components/Hero';
+import { Hero, TrendingEvents } from '../components/Hero';
 import { emptyFilters, hasActiveFilters, SearchFilters } from '../components/SearchFilters';
 import { useToast } from '../components/Toast';
 import { Alert, Button, EmptyState } from '../components/ui';
@@ -68,20 +68,20 @@ export function EventsPage() {
     search(debouncedFilters);
   }
 
+  const scrollToList = () => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const filtering = hasActiveFilters(filters);
   const shown = filtering ? results : allEvents;
   const loading = shown === null || searching;
 
   return (
     <div>
-      <Hero
-        firstName={user?.name.split(' ')[0]}
-        events={allEvents}
-        onBook={setBooking}
-        onExplore={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-      />
+      <Hero firstName={user?.name.split(' ')[0]} events={allEvents} onBook={setBooking} onExplore={scrollToList} />
 
-      <section ref={listRef} className="scroll-mt-24 space-y-10 pt-6 sm:pt-10">
+      <div className="pt-4 sm:pt-8">
+        <TrendingEvents events={allEvents} onBook={setBooking} onViewAll={scrollToList} />
+      </div>
+
+      <section ref={listRef} id="events" className="scroll-mt-24 space-y-10 pt-10 sm:pt-14">
         <SearchFilters categories={categoriesIn(allEvents)} value={filters} onChange={setFilters} showAdvanced={showAdvanced} onToggleAdvanced={() => setShowAdvanced((s) => !s)} />
 
         {!filtering && (

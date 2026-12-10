@@ -17,7 +17,7 @@ import {
   UserIcon,
 } from '../components/icons';
 import { Logo } from '../components/Layout';
-import { Spinner } from '../components/ui';
+import { Sparks, Spinner } from '../components/ui';
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -217,14 +217,6 @@ function Feature({ icon: Icon, title, body }: { icon: IconType; title: string; b
       <p className="mt-4 whitespace-nowrap text-[15px] font-bold text-zinc-900">{title}</p>
       <p className="mt-1 text-sm leading-snug text-zinc-500">{body}</p>
     </li>
-  );
-}
-
-function Sparks({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" className={className} aria-hidden>
-      <path d="M10 6 6 16M24 14l-12 8M30 26H16" />
-    </svg>
   );
 }
 

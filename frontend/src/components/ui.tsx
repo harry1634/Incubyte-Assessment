@@ -174,3 +174,12 @@ export function Modal({
     </div>
   );
 }
+
+/** Three short hand-drawn strokes used as a decorative accent. */
+export function Sparks({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" className={className} aria-hidden>
+      <path d="M10 6 6 16M24 14l-12 8M30 26H16" />
+    </svg>
+  );
+}
