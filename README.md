@@ -7,7 +7,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 | **Backend** | Node.js · TypeScript · Express · Prisma · SQLite · JWT · Zod |
 | **Frontend** | React 19 · TypeScript · Tailwind CSS v4 · React Router · Vite |
 | **Testing** | Vitest · Supertest (API, against a real SQLite DB) · Testing Library (UI) |
-| **Tests** | **108 passing** (73 API + 35 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
+| **Tests** | **112 passing** (73 API + 39 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
 
 ---
 
@@ -35,7 +35,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 - **My bookings**, split into *Upcoming* and *Past & cancelled* tabs, with spend/ticket stats and a confirm step before **Cancel**.
 
 **For admins**
-- An admin console listing every upcoming event, with **create, edit, delete** and **add seats**.
+- An admin console listing every upcoming event, with **create, edit, delete** and **add seats**. It shows live stats (open seats, unsold seat value, events that need attention), search by name, code or venue, status tabs (On sale / Selling fast / Sold out) with counts, and category chips. Sold-out rows put **Release seats** first.
 - **Custom categories:** the brief lists categories as examples ("e.g., concert, conference, sports, theatre"), so the event form offers those four plus **Custom…** (for example "Stand-up Comedy"). A custom category gets its own badge, search chip and category tile automatically.
 - Server-side rules such as duplicate event codes appear inline in the form, in plain language.
 
@@ -114,7 +114,7 @@ To run on **PostgreSQL**, change `provider` in `prisma/schema.prisma` to `"postg
 ```bash
 cd backend  && npm test             # 73 API tests against a real SQLite test DB
 cd backend  && npm run test:coverage
-cd frontend && npm test             # 35 component, domain-rule, session, theme and API-client tests
+cd frontend && npm test             # 39 component, domain-rule, session, theme, admin-filter and API-client tests
 ```
 
 The backend suite uses a separate `test.db` and truncates tables before every test, so tests are isolated and repeatable. The full verbatim output is in **[docs/test-report.md](docs/test-report.md)**.
