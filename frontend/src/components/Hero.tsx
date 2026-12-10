@@ -40,7 +40,7 @@ export function Hero({
         aria-hidden
       />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-14 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10 lg:px-8 lg:pb-10">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-14 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10 lg:px-8 lg:pb-10">
         <div className="animate-fade-up">
           <span className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white/80 px-3.5 py-1.5 text-sm font-semibold text-violet-700 shadow-sm backdrop-blur">
             <span className="relative flex size-2">
@@ -77,9 +77,9 @@ export function Hero({
             </Link>
           </div>
 
-          <dl className="mt-10 flex max-w-xl flex-wrap gap-y-4 divide-zinc-200 sm:flex-nowrap sm:divide-x">
+          <dl className="mt-10 grid max-w-xl grid-cols-3 gap-3 divide-zinc-200 sm:flex sm:gap-0 sm:divide-x">
             {(stats ?? Array.from({ length: 3 }, () => null)).map((s, i) => (
-              <div key={i} className={`flex items-center gap-3 ${i === 0 ? 'pr-5' : 'px-5'}`}>
+              <div key={i} className={`flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 ${i === 0 ? 'sm:pr-5' : 'sm:px-5'}`}>
                 {s ? (
                   <>
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-600">
@@ -92,7 +92,7 @@ export function Hero({
                     </div>
                   </>
                 ) : (
-                  <div className="h-12 w-32 animate-pulse rounded-lg bg-zinc-100" />
+                  <div className="h-12 w-full animate-pulse rounded-lg bg-zinc-100 sm:w-32" />
                 )}
               </div>
             ))}
