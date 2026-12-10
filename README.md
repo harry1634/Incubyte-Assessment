@@ -7,7 +7,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 | **Backend** | Node.js · TypeScript · Express · Prisma · SQLite · JWT · Zod |
 | **Frontend** | React 19 · TypeScript · Tailwind CSS v4 · React Router · Vite |
 | **Testing** | Vitest · Supertest (API, against a real SQLite DB) · Testing Library (UI) |
-| **Tests** | **100 passing** (73 API + 27 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
+| **Tests** | **105 passing** (73 API + 32 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
 
 ---
 
@@ -109,7 +109,7 @@ To run on **PostgreSQL**, change `provider` in `prisma/schema.prisma` to `"postg
 ```bash
 cd backend  && npm test             # 73 API tests against a real SQLite test DB
 cd backend  && npm run test:coverage
-cd frontend && npm test             # 27 component, domain-rule and API-client tests
+cd frontend && npm test             # 32 component, domain-rule, session and API-client tests
 ```
 
 The backend suite uses a separate `test.db` and truncates tables before every test, so tests are isolated and repeatable. The full verbatim output is in **[docs/test-report.md](docs/test-report.md)**.
