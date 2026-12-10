@@ -59,7 +59,7 @@ export function MyBookingsPage() {
     <div className="space-y-8">
       <header className="animate-fade-up">
         <h1 className="text-4xl font-extrabold tracking-tight text-white">My bookings</h1>
-        <p className="mt-2 text-slate-400">Your tickets, all in one place. Cancel anytime before the event starts.</p>
+        <p className="mt-2 text-zinc-400">Your tickets, all in one place. Cancel anytime before the event starts.</p>
       </header>
 
       <div className="grid grid-cols-3 gap-3 sm:gap-5">
@@ -75,7 +75,7 @@ export function MyBookingsPage() {
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition sm:flex-none ${tab === t ? 'bg-white text-ink-950' : 'text-slate-400 hover:text-white'}`}
+            className={`flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition sm:flex-none ${tab === t ? 'bg-white text-ink-950' : 'text-zinc-400 hover:text-white'}`}
           >
             {t === 'active' ? `Upcoming (${active.length})` : `Past & cancelled (${history.length})`}
           </button>
@@ -129,7 +129,7 @@ export function MyBookingsPage() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-ink-800/60 p-4 sm:p-5">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{label}</p>
       <p className="mt-1 truncate text-xl font-extrabold text-white sm:text-2xl">{value}</p>
     </div>
   );

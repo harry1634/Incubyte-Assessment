@@ -12,23 +12,23 @@ export function BookingCard({ booking, onCancel }: { booking: Booking; onCancel:
     <article
       className={`flex animate-fade-up flex-col gap-4 overflow-hidden rounded-3xl border border-white/10 bg-ink-800/80 p-5 sm:flex-row sm:items-center ${cancelled ? 'opacity-60' : ''}`}
     >
-      <div className={`hidden h-16 w-1.5 shrink-0 rounded-full bg-gradient-to-b sm:block ${categoryStyles[event.category].glow}`} aria-hidden />
+      <div className={`hidden h-16 w-1.5 shrink-0 rounded-full bg-gradient-to-b sm:block ${categoryStyles[event.category].bar}`} aria-hidden />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <CategoryBadge category={event.category} />
           <span
             className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${
-              cancelled ? 'bg-slate-500/10 text-slate-400 ring-slate-500/30' : 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30'
+              cancelled ? 'bg-zinc-500/10 text-zinc-400 ring-zinc-500/30' : 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30'
             }`}
           >
             {cancelled ? 'Cancelled' : 'Confirmed'}
           </span>
         </div>
-        <h3 className={`mt-2 truncate text-lg font-bold text-white ${cancelled ? 'line-through decoration-slate-500' : ''}`}>{event.name}</h3>
-        <p className="text-sm text-slate-400">
+        <h3 className={`mt-2 truncate text-lg font-bold text-white ${cancelled ? 'line-through decoration-zinc-500' : ''}`}>{event.name}</h3>
+        <p className="text-sm text-zinc-400">
           {formatDateTime(event.dateTime)} · {event.venue}
         </p>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-zinc-500">
           Booked {formatDateTime(booking.bookedAt)}
           {booking.cancelledAt && ` · Cancelled ${formatDateTime(booking.cancelledAt)}`}
         </p>
@@ -37,7 +37,7 @@ export function BookingCard({ booking, onCancel }: { booking: Booking; onCancel:
       <div className="flex items-center justify-between gap-6 sm:justify-end">
         <div className="text-right">
           <p className="text-xl font-extrabold text-white">{formatPrice(booking.totalPrice)}</p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-zinc-500">
             {booking.tickets} ticket{booking.tickets === 1 ? '' : 's'}
           </p>
         </div>
@@ -50,7 +50,7 @@ export function BookingCard({ booking, onCancel }: { booking: Booking; onCancel:
             Cancel
           </button>
         ) : (
-          !cancelled && started && <span className="text-xs text-slate-500">Event has started</span>
+          !cancelled && started && <span className="text-xs text-zinc-500">Event has started</span>
         )}
       </div>
     </article>

@@ -1,6 +1,8 @@
-const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
+const whole = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const fractional = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 });
 
-export const formatPrice = (amount: number) => currency.format(amount);
+/** ₹1,499 for whole amounts, ₹49.99 otherwise. */
+export const formatPrice = (amount: number) => (Number.isInteger(amount) ? whole : fractional).format(amount);
 
 export const formatDateTime = (iso: string) =>
   new Date(iso).toLocaleString('en-IN', {

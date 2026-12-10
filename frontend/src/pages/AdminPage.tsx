@@ -67,7 +67,7 @@ export function AdminPage() {
           ['Sold out', stats.soldOut],
         ].map(([label, value]) => (
           <div key={label} className="rounded-2xl border border-white/10 bg-ink-800/60 p-4 sm:p-5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{label}</p>
             <p className="mt-1 text-2xl font-extrabold text-white">{value}</p>
           </div>
         ))}
@@ -88,7 +88,7 @@ export function AdminPage() {
       ) : (
         <div className="overflow-hidden rounded-3xl border border-white/10 bg-ink-800/60">
           <table className="w-full text-left text-sm">
-            <thead className="hidden border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-500 md:table-header-group">
+            <thead className="hidden border-b border-white/10 text-[11px] uppercase tracking-wider text-zinc-500 md:table-header-group">
               <tr>
                 <th className="px-5 py-3 font-semibold">Event</th>
                 <th className="px-5 py-3 font-semibold">When</th>
@@ -103,12 +103,12 @@ export function AdminPage() {
                   <td className="md:px-5 md:py-4">
                     <div className="flex items-center gap-2">
                       <CategoryBadge category={e.category} />
-                      <span className="font-mono text-[11px] text-slate-500">{e.code}</span>
+                      <span className="font-mono text-[11px] text-zinc-500">{e.code}</span>
                     </div>
                     <p className="mt-1.5 font-semibold text-white">{e.name}</p>
-                    <p className="text-xs text-slate-500">{e.venue}</p>
+                    <p className="text-xs text-zinc-500">{e.venue}</p>
                   </td>
-                  <td className="text-slate-400 md:px-5 md:py-4">{formatDateTime(e.dateTime)}</td>
+                  <td className="text-zinc-400 md:px-5 md:py-4">{formatDateTime(e.dateTime)}</td>
                   <td className="font-semibold text-white md:px-5 md:py-4 md:text-right">{formatPrice(e.ticketPrice)}</td>
                   <td className="md:px-5 md:py-4 md:text-right">
                     <span className={e.seatsAvailable === 0 ? 'font-semibold text-rose-300' : 'text-white'}>

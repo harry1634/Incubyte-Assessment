@@ -2,11 +2,11 @@
 
 @theme {
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --color-ink-950: #07060d;
-  --color-ink-900: #0e0c18;
-  --color-ink-800: #161325;
-  --color-ink-700: #221d36;
-  --color-ink-600: #322b4b;
+  --color-ink-950: #09090f;
+  --color-ink-900: #101018;
+  --color-ink-800: #16161f;
+  --color-ink-700: #20202c;
+  --color-ink-600: #2c2c3a;
   --animate-fade-up: fade-up 0.4s ease-out both;
   --animate-pop: pop 0.2s ease-out both;
 
@@ -22,19 +22,29 @@
 
 @layer base {
   html { color-scheme: dark; }
+  #root { min-height: 100dvh; display: flex; flex-direction: column; }
   body {
-    @apply bg-ink-950 font-sans text-slate-200 antialiased;
+    @apply bg-ink-950 font-sans text-zinc-300 antialiased;
     background-image:
-      radial-gradient(60rem 30rem at 10% -10%, rgb(139 92 246 / 0.18), transparent 60%),
-      radial-gradient(50rem 30rem at 100% 0%, rgb(236 72 153 / 0.12), transparent 60%);
+      radial-gradient(55rem 28rem at 15% -12%, rgb(124 58 237 / 0.13), transparent 65%),
+      radial-gradient(40rem 24rem at 95% -5%, rgb(99 102 241 / 0.08), transparent 60%);
     background-attachment: fixed;
+  }
+  /* Keep Chrome's autofill from painting inputs grey-blue. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #fff;
+    -webkit-box-shadow: 0 0 0 1000px var(--color-ink-900) inset;
+    caret-color: #fff;
+    transition: background-color 9999s ease-out;
   }
   :focus-visible { @apply outline-2 outline-offset-2 outline-violet-400; }
   input[type='datetime-local']::-webkit-calendar-picker-indicator { filter: invert(0.8); }
 }
 
 @utility text-gradient {
-  @apply bg-gradient-to-r from-violet-300 via-fuchsia-300 to-amber-200 bg-clip-text text-transparent;
+  @apply bg-gradient-to-r from-violet-300 via-indigo-200 to-amber-200 bg-clip-text text-transparent;
 }
 
 /* The punched holes and dashed tear-line that make a card read as a ticket. */
@@ -51,4 +61,12 @@
   }
   &::before { top: -0.75rem; }
   &::after { bottom: -0.75rem; }
+}
+
+/* Faint grid used behind hero panels. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
 }

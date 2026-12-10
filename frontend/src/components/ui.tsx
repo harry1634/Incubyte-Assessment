@@ -4,9 +4,9 @@ import type { Category } from '../lib/types';
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 const variants: Record<Variant, string> = {
   primary:
-    'bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-fuchsia-500/20 hover:brightness-110',
-  secondary: 'bg-white/5 text-slate-100 ring-1 ring-white/10 hover:bg-white/10',
-  ghost: 'text-slate-300 hover:bg-white/5 hover:text-white',
+    'bg-gradient-to-b from-violet-500 to-indigo-600 text-white shadow-lg shadow-violet-900/40 ring-1 ring-inset ring-white/15 hover:from-violet-400 hover:to-indigo-500',
+  secondary: 'bg-white/5 text-zinc-100 ring-1 ring-white/10 hover:bg-white/10',
+  ghost: 'text-zinc-300 hover:bg-white/5 hover:text-white',
   danger: 'bg-rose-500/10 text-rose-300 ring-1 ring-rose-500/30 hover:bg-rose-500/20',
 };
 
@@ -50,24 +50,24 @@ export function Field({
   const id = useId();
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-400">
         {label}
       </label>
       <input
         id={id}
         {...props}
         aria-invalid={!!error}
-        className={`w-full rounded-xl border bg-ink-900/80 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition
+        className={`w-full rounded-xl border bg-ink-900/80 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 transition
           focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/30
           ${error ? 'border-rose-500/60' : 'border-white/10'}`}
       />
-      {error ? <p className="mt-1 text-xs text-rose-300">{error}</p> : hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {error ? <p className="mt-1 text-xs text-rose-300">{error}</p> : hint && <p className="mt-1 text-xs text-zinc-500">{hint}</p>}
     </div>
   );
 }
 
 export const inputClass =
-  'w-full rounded-xl border border-white/10 bg-ink-900/80 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/30';
+  'w-full rounded-xl border border-white/10 bg-ink-900/80 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/30';
 
 export function Alert({ children }: { children: ReactNode }) {
   return (
@@ -77,11 +77,35 @@ export function Alert({ children }: { children: ReactNode }) {
   );
 }
 
-export const categoryStyles: Record<Category, { badge: string; glow: string; icon: string }> = {
-  concert: { badge: 'bg-fuchsia-500/15 text-fuchsia-300 ring-fuchsia-500/30', glow: 'from-fuchsia-500 to-violet-600', icon: '♪' },
-  conference: { badge: 'bg-sky-500/15 text-sky-300 ring-sky-500/30', glow: 'from-sky-500 to-indigo-600', icon: '◆' },
-  sports: { badge: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30', glow: 'from-emerald-500 to-teal-600', icon: '⚑' },
-  theatre: { badge: 'bg-amber-500/15 text-amber-300 ring-amber-500/30', glow: 'from-amber-500 to-orange-600', icon: '✦' },
+export const categoryStyles: Record<Category, { badge: string; stub: string; accent: string; bar: string; icon: string }> = {
+  concert: {
+    badge: 'bg-violet-500/10 text-violet-300 ring-violet-400/25',
+    stub: 'from-violet-500/30 via-violet-500/10 to-transparent',
+    accent: 'text-violet-300',
+    bar: 'from-violet-400 to-violet-600',
+    icon: '♪',
+  },
+  conference: {
+    badge: 'bg-sky-500/10 text-sky-300 ring-sky-400/25',
+    stub: 'from-sky-500/30 via-sky-500/10 to-transparent',
+    accent: 'text-sky-300',
+    bar: 'from-sky-400 to-sky-600',
+    icon: '◆',
+  },
+  sports: {
+    badge: 'bg-emerald-500/10 text-emerald-300 ring-emerald-400/25',
+    stub: 'from-emerald-500/30 via-emerald-500/10 to-transparent',
+    accent: 'text-emerald-300',
+    bar: 'from-emerald-400 to-emerald-600',
+    icon: '⚑',
+  },
+  theatre: {
+    badge: 'bg-amber-500/10 text-amber-300 ring-amber-400/25',
+    stub: 'from-amber-500/30 via-amber-500/10 to-transparent',
+    accent: 'text-amber-300',
+    bar: 'from-amber-400 to-amber-600',
+    icon: '✦',
+  },
 };
 
 export function CategoryBadge({ category }: { category: Category }) {
@@ -101,7 +125,7 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
         🎟️
       </div>
       <h3 className="text-lg font-semibold text-white">{title}</h3>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-slate-400">{body}</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-zinc-400">{body}</p>
       {action && <div className="mt-6">{action}</div>}
     </div>
   );
@@ -152,7 +176,7 @@ export function Modal({
             data-close
             onClick={onClose}
             aria-label="Close"
-            className="-m-1 rounded-lg p-1 text-slate-400 hover:bg-white/5 hover:text-white"
+            className="-m-1 rounded-lg p-1 text-zinc-400 hover:bg-white/5 hover:text-white"
           >
             ✕
           </button>

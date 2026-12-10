@@ -1,4 +1,5 @@
 import type { EventFilters } from '../lib/api';
+import { SearchIcon, SlidersIcon } from './icons';
 import { CATEGORIES } from '../lib/types';
 import { categoryStyles, inputClass } from './ui';
 
@@ -24,28 +25,27 @@ export function SearchFilters({
     <div className="rounded-3xl border border-white/10 bg-ink-800/60 p-4 backdrop-blur sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
-          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden>
-            ⌕
-          </span>
+          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
           <input
             type="search"
             aria-label="Search events by name"
             placeholder="Search events…"
             value={value.name}
             onChange={set('name')}
-            className={`${inputClass} pl-9`}
+            className={`${inputClass} pl-10`}
           />
         </div>
         <button
           type="button"
           onClick={onToggleAdvanced}
           aria-expanded={showAdvanced}
-          className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-300 ring-1 ring-white/10 hover:bg-white/5"
+          className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold ring-1 transition ${showAdvanced ? 'bg-white/10 text-white ring-white/20' : 'text-zinc-300 ring-white/10 hover:bg-white/5'}`}
         >
+          <SlidersIcon className="size-4" />
           Filters{activeCount > 0 && <span className="ml-1.5 rounded-full bg-violet-500 px-1.5 text-xs text-white">{activeCount}</span>}
         </button>
         {hasActiveFilters(value) && (
-          <button type="button" onClick={() => onChange(emptyFilters)} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-400 hover:text-white">
+          <button type="button" onClick={() => onChange(emptyFilters)} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-zinc-400 hover:text-white">
             Clear all
           </button>
         )}
@@ -81,7 +81,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${active ? 'bg-white text-ink-950' : 'bg-white/5 text-slate-300 hover:bg-white/10'}`}
+      className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${active ? 'bg-white text-ink-950' : 'bg-white/5 text-zinc-300 hover:bg-white/10'}`}
     >
       {children}
     </button>
@@ -91,7 +91,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 function LabeledInput({ label, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</span>
+      <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{label}</span>
       <input {...props} className={inputClass} />
     </label>
   );

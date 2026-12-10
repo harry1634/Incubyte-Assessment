@@ -33,37 +33,16 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <div className="grid min-h-full lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-violet-700 via-fuchsia-700 to-rose-600 p-12 lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute -right-24 -top-24 size-96 rounded-full bg-white/10 blur-3xl" aria-hidden />
-        <div className="absolute -bottom-32 -left-16 size-96 rounded-full bg-amber-300/20 blur-3xl" aria-hidden />
-        <Logo />
-        <div className="relative">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-white/70">Concerts · Conferences · Sports · Theatre</p>
-          <h1 className="mt-4 text-5xl font-extrabold leading-tight text-white">
-            Your next great night out is one tap away.
-          </h1>
-          <p className="mt-4 max-w-md text-lg text-white/80">
-            Discover live events, grab seats before they sell out, and manage every booking in one place.
-          </p>
-        </div>
-        <div className="relative flex gap-8 text-white">
-          {[['Live seat counts', 'No overselling, ever'], ['Instant booking', 'Confirmed in a click'], ['Free cancellation', 'Until the doors open']].map(([t, s]) => (
-            <div key={t}>
-              <p className="font-bold">{t}</p>
-              <p className="text-sm text-white/70">{s}</p>
-            </div>
-          ))}
-        </div>
-      </aside>
+    <div className="grid flex-1 lg:grid-cols-[1.1fr_1fr]">
+      <Showcase />
 
-      <section className="flex items-center justify-center px-4 py-12 sm:px-8">
+      <section className="flex items-center justify-center px-5 py-12 sm:px-10">
         <div className="w-full max-w-sm animate-fade-up">
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>
           <h2 className="text-3xl font-extrabold text-white">{isLogin ? 'Welcome back' : 'Create your account'}</h2>
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-sm text-zinc-400">
             {isLogin ? 'Log in to book and manage your tickets.' : 'It takes less than a minute.'}
           </p>
 
@@ -86,7 +65,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-400">
+          <p className="mt-6 text-center text-sm text-zinc-400">
             {isLogin ? 'New here? ' : 'Already have an account? '}
             <Link to={isLogin ? '/register' : '/login'} className="font-semibold text-violet-300 hover:text-violet-200">
               {isLogin ? 'Create an account' : 'Log in'}
@@ -94,6 +73,73 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           </p>
         </div>
       </section>
+    </div>
+  );
+}
+
+/** The left-hand brand panel: an aurora backdrop, the pitch, and a sample ticket. */
+function Showcase() {
+  return (
+    <aside className="relative m-3 hidden overflow-hidden rounded-[2rem] border border-white/10 bg-ink-900 p-12 lg:flex lg:flex-col lg:justify-between xl:p-16">
+      <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_left,black_20%,transparent_70%)]" aria-hidden />
+      <div className="absolute -left-32 -top-40 size-[34rem] rounded-full bg-violet-600/25 blur-[110px]" aria-hidden />
+      <div className="absolute -bottom-40 right-[-6rem] size-[30rem] rounded-full bg-indigo-500/20 blur-[110px]" aria-hidden />
+      <div className="absolute bottom-24 left-1/3 size-64 rounded-full bg-amber-400/10 blur-[90px]" aria-hidden />
+
+      <div className="relative">
+        <Logo />
+      </div>
+
+      <div className="relative">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-zinc-300">
+          <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px] shadow-emerald-400" />
+          Live seat availability
+        </span>
+        <h1 className="mt-6 max-w-lg text-5xl font-extrabold leading-[1.05] tracking-tight text-white xl:text-6xl">
+          Your next great night out is <span className="text-gradient">one tap away.</span>
+        </h1>
+        <p className="mt-5 max-w-md text-lg leading-relaxed text-zinc-400">
+          Concerts, conferences, sports and theatre. Grab seats before they sell out and manage every booking in one place.
+        </p>
+
+        <SampleTicket />
+      </div>
+
+      <dl className="relative grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-6">
+        {[
+          ['No overselling', 'Seats are locked atomically'],
+          ['Instant booking', 'Confirmed in one click'],
+          ['Free cancellation', 'Until the doors open'],
+        ].map(([title, sub]) => (
+          <div key={title}>
+            <dt className="text-sm font-semibold text-white">{title}</dt>
+            <dd className="mt-0.5 text-xs text-zinc-500">{sub}</dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
+  );
+}
+
+function SampleTicket() {
+  return (
+    <div className="mt-10 flex max-w-md rotate-[-2deg] overflow-hidden rounded-2xl border border-white/10 bg-ink-800/90 shadow-2xl shadow-black/50 backdrop-blur" aria-hidden>
+      <div className="flex w-20 flex-col items-center justify-center bg-gradient-to-b from-violet-500 to-violet-800 py-4 text-white">
+        <span className="text-[10px] font-semibold tracking-widest opacity-80">SAT</span>
+        <span className="text-3xl font-extrabold leading-none">14</span>
+        <span className="text-[10px] font-semibold tracking-widest opacity-80">DEC</span>
+      </div>
+      <div className="ticket-notch flex flex-1 items-center justify-between gap-4 border-l-2 border-dashed border-ink-950/70 px-5 py-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-300">Concert</p>
+          <p className="font-bold text-white">Neon Nights Live</p>
+          <p className="text-xs text-zinc-500">Skyline Arena · 8:00 pm</p>
+        </div>
+        <div className="text-right">
+          <p className="text-[11px] text-zinc-500">2 tickets</p>
+          <p className="font-extrabold text-amber-200">₹2,998</p>
+        </div>
+      </div>
     </div>
   );
 }

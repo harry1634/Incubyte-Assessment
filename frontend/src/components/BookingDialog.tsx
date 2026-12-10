@@ -36,12 +36,12 @@ export function BookingDialog({ event, onConfirm, onClose }: Props) {
       <form onSubmit={submit} className="space-y-5">
         <div className="rounded-2xl bg-white/5 p-4">
           <p className="font-semibold text-white">{event.name}</p>
-          <p className="mt-0.5 text-sm text-slate-400">{event.venue}</p>
-          <p className="text-sm text-slate-400">{formatDateTime(event.dateTime)}</p>
+          <p className="mt-0.5 text-sm text-zinc-400">{event.venue}</p>
+          <p className="text-sm text-zinc-400">{formatDateTime(event.dateTime)}</p>
         </div>
 
         <div>
-          <label htmlFor="ticket-count" className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <label htmlFor="ticket-count" className="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-400">
             Number of tickets
           </label>
           <div className="flex items-center gap-3">
@@ -72,12 +72,12 @@ export function BookingDialog({ event, onConfirm, onClose }: Props) {
             >
               +
             </button>
-            <span className="text-xs text-slate-500">max {maxTickets}</span>
+            <span className="text-xs text-zinc-500">max {maxTickets}</span>
           </div>
         </div>
 
         <div className="flex items-center justify-between border-t border-white/10 pt-4">
-          <span className="text-sm text-slate-400">
+          <span className="text-sm text-zinc-400">
             {tickets} × {formatPrice(event.ticketPrice)}
           </span>
           <span data-testid="booking-total" className="text-2xl font-extrabold text-white">

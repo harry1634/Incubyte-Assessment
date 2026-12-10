@@ -50,7 +50,7 @@ export function EventsPage() {
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
           Find your next <span className="text-gradient">live moment</span>
         </h1>
-        <p className="mt-3 max-w-xl text-slate-400">
+        <p className="mt-3 max-w-xl text-zinc-400">
           Browse upcoming concerts, conferences, matches and shows. Seats update live, so grab them while they last.
         </p>
       </section>
@@ -81,7 +81,7 @@ export function EventsPage() {
       ) : (
         events && (
           <>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-zinc-500">
               {events.length} upcoming event{events.length === 1 ? '' : 's'}
             </p>
             <div className="grid gap-5 lg:grid-cols-2">
@@ -95,7 +95,7 @@ export function EventsPage() {
 
       {booking && <BookingDialog event={booking} onConfirm={confirmBooking} onClose={() => setBooking(null)} />}
 
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-zinc-500">
         Looking for your tickets?{' '}
         <Link to="/bookings" className="font-semibold text-violet-300 hover:text-violet-200">
           Go to My bookings →

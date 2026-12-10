@@ -32,7 +32,7 @@ export function AddSeatsDialog({
     <Modal title={`Add seats · ${event.name}`} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <Field label="Seats to add" type="number" min={1} step={1} value={seats} onChange={(e) => setSeats(e.target.value)} required />
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-zinc-400">
           {event.seatsAvailable} available now →{' '}
           <strong className="text-white">{Number.isInteger(n) && n > 0 ? event.seatsAvailable + n : '—'}</strong> after
         </p>

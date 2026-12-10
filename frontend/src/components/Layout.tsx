@@ -3,13 +3,15 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white'}`;
+  `rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive ? 'bg-white/10 text-white' : 'text-zinc-400 hover:text-white'}`;
 
 export function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white">
       <img src="/favicon.svg" alt="" className="size-8" />
-      Ticket<span className="text-gradient">Hub</span>
+      <span>
+        Ticket<span className="text-gradient">Hub</span>
+      </span>
     </Link>
   );
 }
@@ -34,7 +36,7 @@ export function Layout() {
   );
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex flex-1 flex-col">
       <header className="sticky top-0 z-40 border-b border-white/5 bg-ink-950/70 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Logo />
@@ -42,14 +44,14 @@ export function Layout() {
           <div className="hidden items-center gap-3 md:flex">
             <div className="text-right leading-tight">
               <p className="text-sm font-semibold text-white">{user?.name}</p>
-              <p className="text-[11px] uppercase tracking-wider text-slate-500">{isAdmin ? 'Administrator' : 'Member'}</p>
+              <p className="text-[11px] uppercase tracking-wider text-zinc-500">{isAdmin ? 'Administrator' : 'Member'}</p>
             </div>
-            <button onClick={logout} className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-400 hover:bg-white/5 hover:text-white">
+            <button onClick={logout} className="rounded-xl px-3 py-2 text-sm font-semibold text-zinc-400 hover:bg-white/5 hover:text-white">
               Log out
             </button>
           </div>
           <button
-            className="rounded-xl p-2 text-slate-300 hover:bg-white/5 md:hidden"
+            className="rounded-xl p-2 text-zinc-300 hover:bg-white/5 md:hidden"
             aria-label="Toggle menu"
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
@@ -60,7 +62,7 @@ export function Layout() {
         {open && (
           <nav className="flex flex-col gap-1 border-t border-white/5 px-4 py-3 md:hidden">
             {links}
-            <button onClick={logout} className="rounded-xl px-3 py-2 text-left text-sm font-semibold text-slate-400">
+            <button onClick={logout} className="rounded-xl px-3 py-2 text-left text-sm font-semibold text-zinc-400">
               Log out ({user?.name})
             </button>
           </nav>
@@ -71,7 +73,7 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-white/5 py-6 text-center text-xs text-slate-600">
+      <footer className="border-t border-white/5 py-6 text-center text-xs text-zinc-600">
         TicketHub · Built test-first with React, Tailwind, Express &amp; Prisma
       </footer>
     </div>
