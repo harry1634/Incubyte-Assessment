@@ -46,6 +46,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && token) onUnauthorized();
+    if (!body?.error && res.status >= 500) {
+      // No JSON error from our API: the dev proxy or a gateway answered because the API is down.
+      throw new ApiError(res.status, 'SERVER_UNAVAILABLE', 'Cannot reach the server. Please make sure the API is running and try again.');
+    }
     throw new ApiError(res.status, body?.error?.code ?? 'UNKNOWN', body?.error?.message ?? 'Request failed');
   }
   return body as T;
