@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app';
 import { prisma } from '../src/db/prisma';
 import { createUser, daysFromNow, insertEvent } from './helpers';
@@ -205,5 +205,38 @@ describe('POST /api/bookings/:id/cancel', () => {
 
   it('returns 404 for an unknown booking', async () => {
     expect((await cancel('missing')).status).toBe(404);
+  });
+});
+
+describe('booking edge cases found in review', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('tells the client how many seats were requested and how many are left', async () => {
+    const event = await insertEvent({ seatsAvailable: 4 });
+    const res = await book(event.id, { tickets: 5 });
+    expect(res.body.error.details).toEqual({ requested: 5, available: 4 });
+  });
+
+  it('rejects a booking whose total is too large to store, with a clear error and no seat change', async () => {
+    // ₹10,00,000 a ticket x 22 tickets is more paise than a 32-bit column can hold.
+    const event = await insertEvent({ ticketPrice: 1_000_000, seatsAvailable: 50 });
+    const res = await book(event.id, { tickets: 22 });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('BOOKING_TOO_LARGE');
+    expect(await seatsOf(event.id)).toBe(50);
+    expect(await prisma.booking.count({ where: { eventId: event.id } })).toBe(0);
+  });
+
+  it('does not list an event at the exact moment it starts, since it can no longer be booked', async () => {
+    const startsNow = new Date('2027-03-01T18:00:00.000Z');
+    const event = await insertEvent({ dateTime: startsNow.toISOString() });
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(startsNow);
+
+    const res = await request(app).get('/api/events').set('Authorization', alice);
+    expect(res.body.map((e: { id: string }) => e.id)).not.toContain(event.id);
   });
 });
