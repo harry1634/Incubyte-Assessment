@@ -1,0 +1,52 @@
+// SQLite keeps local setup to zero steps. Switching `provider` to
+// "postgresql" is the only change needed to run on Postgres.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String    @default("USER") // USER | ADMIN
+  createdAt    DateTime  @default(now())
+  bookings     Booking[]
+}
+
+model Event {
+  id              String    @id @default(uuid())
+  code            String    @unique
+  name            String
+  venue           String
+  category        String // concert | conference | sports | theatre
+  dateTime        DateTime
+  ticketPriceCents Int
+  seatsAvailable  Int
+  description     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  bookings        Booking[]
+
+  @@index([dateTime])
+}
+
+model Booking {
+  id              String    @id @default(uuid())
+  userId          String
+  eventId         String
+  tickets         Int
+  totalPriceCents Int
+  status          String    @default("CONFIRMED") // CONFIRMED | CANCELLED
+  bookedAt        DateTime  @default(now())
+  cancelledAt     DateTime?
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event           Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
