@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { BookingCard } from '../components/BookingCard';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/Toast';
+import { CalendarIcon, TicketIcon, WalletIcon } from '../components/icons';
+import { PageHeader, StatCard } from '../components/PageHeader';
 import { Alert, Button, EmptyState, Spinner } from '../components/ui';
 import { api } from '../lib/api';
 import { canCancel } from '../lib/eventRules';
@@ -56,26 +58,27 @@ export function MyBookingsPage() {
   const shown = tab === 'active' ? active : history;
 
   return (
-    <div className="space-y-8">
-      <header className="animate-fade-up">
-        <h1 className="text-4xl font-extrabold tracking-tight text-white">My bookings</h1>
-        <p className="mt-2 text-zinc-400">Your tickets, all in one place. Cancel anytime before the event starts.</p>
-      </header>
+    <div className="space-y-8 pt-10">
+      <PageHeader
+        eyebrow="Your tickets"
+        title="My bookings"
+        subtitle="Everything you have booked, in one place. Cancel any time before the event starts."
+      />
 
       <div className="grid grid-cols-3 gap-3 sm:gap-5">
-        <Stat label="Upcoming bookings" value={String(stats.upcoming)} />
-        <Stat label="Tickets held" value={String(stats.tickets)} />
-        <Stat label="Total spent" value={formatPrice(stats.spent)} />
+        <StatCard icon={CalendarIcon} label="Upcoming bookings" value={String(stats.upcoming)} />
+        <StatCard icon={TicketIcon} label="Tickets held" value={String(stats.tickets)} />
+        <StatCard icon={WalletIcon} label="Total spent" value={formatPrice(stats.spent)} />
       </div>
 
-      <div className="flex gap-1 rounded-2xl bg-white/5 p-1 sm:w-fit" role="tablist">
+      <div className="flex gap-1 rounded-2xl bg-zinc-100 p-1 sm:w-fit" role="tablist">
         {(['active', 'history'] as const).map((t) => (
           <button
             key={t}
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition sm:flex-none ${tab === t ? 'bg-white text-ink-950' : 'text-zinc-400 hover:text-white'}`}
+            className={`flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition sm:flex-none ${tab === t ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`}
           >
             {t === 'active' ? `Upcoming (${active.length})` : `Past & cancelled (${history.length})`}
           </button>
@@ -85,7 +88,7 @@ export function MyBookingsPage() {
       {error && <Alert>{error}</Alert>}
 
       {bookings === null && !error ? (
-        <div className="flex justify-center py-20 text-violet-300">
+        <div className="flex justify-center py-20 text-violet-600">
           <Spinner className="size-8" />
         </div>
       ) : shown.length === 0 ? (
@@ -113,8 +116,8 @@ export function MyBookingsPage() {
           title="Cancel this booking?"
           message={
             <>
-              Your <strong className="text-white">{cancelling.tickets} ticket{cancelling.tickets > 1 ? 's' : ''}</strong> for{' '}
-              <strong className="text-white">{cancelling.event.name}</strong> will be released for others to book. This cannot be undone.
+              Your <strong className="text-zinc-900">{cancelling.tickets} ticket{cancelling.tickets > 1 ? 's' : ''}</strong> for{' '}
+              <strong className="text-zinc-900">{cancelling.event.name}</strong> will be released for others to book. This cannot be undone.
             </>
           }
           confirmLabel="Cancel booking"
@@ -122,15 +125,6 @@ export function MyBookingsPage() {
           onClose={() => setCancelling(null)}
         />
       )}
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-ink-800/60 p-4 sm:p-5">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{label}</p>
-      <p className="mt-1 truncate text-xl font-extrabold text-white sm:text-2xl">{value}</p>
     </div>
   );
 }

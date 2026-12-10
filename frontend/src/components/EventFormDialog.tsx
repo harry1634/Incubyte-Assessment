@@ -57,7 +57,7 @@ export function EventFormDialog({
       <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
         <Field label="Event code" value={form.code} onChange={set('code')} required placeholder="e.g. ROCK-2027" hint="Unique. Letters, numbers, - and _" />
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-400">Category</span>
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">Category</span>
           <select value={form.category} onChange={set('category')} className={`${inputClass} capitalize`}>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -74,7 +74,7 @@ export function EventFormDialog({
           <Field label="Seats available" type="number" min={0} step={1} value={form.seatsAvailable} onChange={set('seatsAvailable')} required />
         )}
         <label className="block sm:col-span-2">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-400">Description</span>
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">Description</span>
           <textarea value={form.description} onChange={set('description')} rows={3} className={inputClass} placeholder="Optional" />
         </label>
         {error && (

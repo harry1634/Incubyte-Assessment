@@ -32,7 +32,7 @@ export function ConfirmDialog({
   return (
     <Modal title={title} onClose={onClose}>
       <div className="space-y-5">
-        <div className="text-sm text-zinc-300">{message}</div>
+        <div className="text-sm text-zinc-600">{message}</div>
         {error && <Alert>{error}</Alert>}
         <div className="flex justify-end gap-3">
           <Button variant="ghost" onClick={onClose}>

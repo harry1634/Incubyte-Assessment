@@ -21,61 +21,19 @@
 }
 
 @layer base {
-  html { color-scheme: dark; }
+  html { color-scheme: light; }
   #root { min-height: 100dvh; display: flex; flex-direction: column; }
-  body {
-    @apply bg-ink-950 font-sans text-zinc-300 antialiased;
-    background-image:
-      radial-gradient(55rem 28rem at 15% -12%, rgb(124 58 237 / 0.13), transparent 65%),
-      radial-gradient(40rem 24rem at 95% -5%, rgb(99 102 241 / 0.08), transparent 60%);
-    background-attachment: fixed;
-  }
-  /* Keep Chrome's autofill from painting inputs grey-blue. */
+  body { @apply bg-zinc-50 font-sans text-zinc-700 antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-violet-500; }
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
-    -webkit-text-fill-color: #fff;
-    -webkit-box-shadow: 0 0 0 1000px var(--color-ink-900) inset;
-    caret-color: #fff;
-    transition: background-color 9999s ease-out;
+    -webkit-text-fill-color: var(--color-zinc-900);
+    -webkit-box-shadow: 0 0 0 1000px #fff inset;
+    caret-color: var(--color-zinc-900);
   }
-  :focus-visible { @apply outline-2 outline-offset-2 outline-violet-400; }
-  input[type='datetime-local']::-webkit-calendar-picker-indicator { filter: invert(0.8); }
 }
 
 @utility text-gradient {
-  @apply bg-gradient-to-r from-violet-300 via-indigo-200 to-amber-200 bg-clip-text text-transparent;
-}
-
-/* The punched holes and dashed tear-line that make a card read as a ticket. */
-@utility ticket-notch {
-  position: relative;
-  &::before, &::after {
-    content: '';
-    position: absolute;
-    left: -0.75rem;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 9999px;
-    background: var(--color-ink-950);
-  }
-  &::before { top: -0.75rem; }
-  &::after { bottom: -0.75rem; }
-}
-
-/* Faint grid used behind hero panels. */
-@utility bg-grid {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-
-/* Light surfaces (auth page): keep autofilled inputs white with dark text. */
-.surface-light input:-webkit-autofill,
-.surface-light input:-webkit-autofill:hover,
-.surface-light input:-webkit-autofill:focus {
-  -webkit-text-fill-color: var(--color-zinc-900);
-  -webkit-box-shadow: 0 0 0 1000px #fff inset;
-  caret-color: var(--color-zinc-900);
+  @apply bg-gradient-to-r from-violet-600 via-violet-500 to-fuchsia-500 bg-clip-text text-transparent;
 }

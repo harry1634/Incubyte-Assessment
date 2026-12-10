@@ -42,6 +42,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 - One consistent error contract, `{ error: { code, message, details? } }`, so the UI can branch on `code` and show `message`.
 - Accessible modals (Escape, backdrop click, focus moved inside, scroll lock), `aria-live` toasts, and labelled controls.
 - Responsive layout from mobile to desktop. Loading, empty and error states on every page.
+- A light, photo-led design: each event card shows a photo for its category. Photos are from Unsplash, with credits in `frontend/public/images/CREDITS.md`.
 
 ## Screenshots
 
