@@ -1,10 +1,17 @@
 import { z } from 'zod';
 
-export const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
+/** Suggested categories from the brief. They are examples, so admins may also use their own. */
+export const SUGGESTED_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
 
-const category = z.enum(EVENT_CATEGORIES, {
-  error: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}`,
-});
+/** Any short label; normalised to trimmed lower case so "Comedy" and "comedy " are the same category. */
+const category = z
+  .string({ error: 'Category is required' })
+  .trim()
+  .toLowerCase()
+  .min(1, 'Category is required')
+  .max(40, 'Category must be at most 40 characters')
+  .regex(/^[a-z0-9][a-z0-9 &'-]*$/, 'Category may only contain letters, numbers, spaces, &, - and \'');
+
 const dateTime = z.coerce.date({ error: 'Date and time must be a valid date' }).refine((d) => !Number.isNaN(d.getTime()), {
   message: 'Date and time must be a valid date',
 });
