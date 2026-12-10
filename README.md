@@ -163,6 +163,7 @@ Decisions worth calling out:
 - **Price frozen at booking.** `totalPrice` is computed from the price at the moment of booking. A test changes the event price afterwards and checks that the booking total is unchanged.
 - **Case-insensitive uniqueness.** Event codes are normalised to upper case and emails to lower case before they hit the unique index, so `dup-1` and `DUP-1` collide as users would expect.
 - **Security by default.** Roles cannot be self-assigned. Login returns the same error for an unknown email and a wrong password, so it cannot be used to discover accounts. Passwords are bcrypt-hashed. Unexpected errors return a generic 500 with no internals, and a test enforces this.
+- **Admins can book too, on purpose.** The brief marks only event create/update/delete and add-seats as admin-only; booking is listed as "Protected", so any logged-in account may book, as box-office staff do in real systems. Bookings belong to the account that made it, so an admin's bookings never affect anyone else's.
 - **Rules in two places, one source of truth.** The UI mirrors the booking rules (`bookability`, `canCancel`) so it can disable buttons up front, but the API enforces every rule independently and the UI shows the server's message when they disagree.
 
 ## How the business rules are enforced
