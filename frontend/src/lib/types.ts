@@ -1,6 +1,17 @@
 export type Role = 'USER' | 'ADMIN';
-export type Category = 'concert' | 'conference' | 'sports' | 'theatre';
-export const CATEGORIES: Category[] = ['concert', 'conference', 'sports', 'theatre'];
+/** Any short lower-case label. The brief's four are suggestions; admins can add their own. */
+export type Category = string;
+export const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
+export const isSuggestedCategory = (c: string) => (CATEGORIES as readonly string[]).includes(c);
+
+/** "stand-up comedy" -> "Stand-up Comedy" */
+export const titleCase = (s: string) => s.replace(/(^|\s)\S/g, (ch) => ch.toUpperCase());
+
+/** Categories in display order: the suggested four, then custom ones found in the given events. */
+export function categoriesIn(events: { category: string }[] | null): string[] {
+  const custom = [...new Set((events ?? []).map((e) => e.category))].filter((c) => !isSuggestedCategory(c)).sort();
+  return [...CATEGORIES, ...custom];
+}
 
 export interface User {
   id: string;

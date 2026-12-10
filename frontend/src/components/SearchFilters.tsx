@@ -1,7 +1,7 @@
 import type { EventFilters } from '../lib/api';
 import { CATEGORIES } from '../lib/types';
 import { GridIcon, SearchIcon, SlidersIcon } from './icons';
-import { categoryStyles, inputClass } from './ui';
+import { categoryStyle, inputClass } from './ui';
 
 export const emptyFilters: EventFilters = { name: '', venue: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' };
 export const hasActiveFilters = (f: EventFilters) => Object.values(f).some(Boolean);
@@ -12,7 +12,9 @@ export function SearchFilters({
   onChange,
   showAdvanced,
   onToggleAdvanced,
+  categories = [...CATEGORIES],
 }: {
+  categories?: string[];
   value: EventFilters;
   onChange: (next: EventFilters) => void;
   showAdvanced: boolean;
@@ -59,8 +61,8 @@ export function SearchFilters({
           <GridIcon className="size-4" />
           All
         </Chip>
-        {CATEGORIES.map((c) => {
-          const { icon: Icon, label } = categoryStyles[c];
+        {categories.map((c) => {
+          const { icon: Icon, label } = categoryStyle(c);
           return (
             <Chip key={c} active={value.category === c} onClick={() => onChange({ ...value, category: value.category === c ? '' : c })}>
               <Icon className="size-4" />

@@ -77,7 +77,7 @@ export interface EventInput {
 export interface EventFilters {
   name?: string;
   venue?: string;
-  category?: Category | '';
+  category?: Category;
   from?: string;
   to?: string;
   minPrice?: string;

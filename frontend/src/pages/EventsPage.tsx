@@ -9,7 +9,7 @@ import { emptyFilters, hasActiveFilters, SearchFilters } from '../components/Sea
 import { useToast } from '../components/Toast';
 import { Alert, Button, EmptyState } from '../components/ui';
 import { api, type EventFilters } from '../lib/api';
-import type { EventItem } from '../lib/types';
+import { categoriesIn, type EventItem } from '../lib/types';
 import { useDebounced } from '../lib/useDebounced';
 
 export function EventsPage() {
@@ -82,7 +82,7 @@ export function EventsPage() {
       />
 
       <section ref={listRef} className="scroll-mt-24 space-y-10 pt-6 sm:pt-10">
-        <SearchFilters value={filters} onChange={setFilters} showAdvanced={showAdvanced} onToggleAdvanced={() => setShowAdvanced((s) => !s)} />
+        <SearchFilters categories={categoriesIn(allEvents)} value={filters} onChange={setFilters} showAdvanced={showAdvanced} onToggleAdvanced={() => setShowAdvanced((s) => !s)} />
 
         {!filtering && (
           <div>

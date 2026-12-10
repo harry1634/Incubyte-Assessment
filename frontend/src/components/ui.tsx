@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ComponentType, type InputHTMLAttributes, type ReactNode, type SVGProps } from 'react';
-import type { Category } from '../lib/types';
-import { MasksIcon, MicIcon, MusicIcon, TrophyIcon, XIcon } from './icons';
+import { titleCase, type Category } from '../lib/types';
+import { MasksIcon, MicIcon, MusicIcon, SparkleIcon, TrophyIcon, XIcon } from './icons';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 const variants: Record<Variant, string> = {
@@ -74,19 +74,30 @@ export function Alert({ children }: { children: ReactNode }) {
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
-export const categoryStyles: Record<Category, { badge: string; bar: string; icon: IconType; label: string }> = {
+type CategoryStyle = { badge: string; bar: string; icon: IconType; label: string };
+
+const KNOWN_STYLES: Record<string, CategoryStyle> = {
   concert: { badge: 'bg-violet-50 text-violet-700 ring-violet-200', bar: 'bg-violet-500', icon: MusicIcon, label: 'Concerts' },
   conference: { badge: 'bg-sky-50 text-sky-700 ring-sky-200', bar: 'bg-sky-500', icon: MicIcon, label: 'Conferences' },
   sports: { badge: 'bg-emerald-50 text-emerald-700 ring-emerald-200', bar: 'bg-emerald-500', icon: TrophyIcon, label: 'Sports' },
   theatre: { badge: 'bg-amber-50 text-amber-700 ring-amber-200', bar: 'bg-amber-500', icon: MasksIcon, label: 'Theatre' },
 };
 
+/** Style for any category; custom categories share one neutral-but-friendly look. */
+export const categoryStyle = (category: Category): CategoryStyle =>
+  KNOWN_STYLES[category] ?? {
+    badge: 'bg-pink-50 text-pink-700 ring-pink-200',
+    bar: 'bg-pink-500',
+    icon: SparkleIcon,
+    label: titleCase(category),
+  };
+
 export function CategoryBadge({ category }: { category: Category }) {
-  const { badge, icon: Icon } = categoryStyles[category];
+  const { badge, icon: Icon } = categoryStyle(category);
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold capitalize ring-1 ${badge}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ring-1 ${badge}`}>
       <Icon className="size-3.5" />
-      {category}
+      {titleCase(category)}
     </span>
   );
 }

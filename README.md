@@ -7,7 +7,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 | **Backend** | Node.js · TypeScript · Express · Prisma · SQLite · JWT · Zod |
 | **Frontend** | React 19 · TypeScript · Tailwind CSS v4 · React Router · Vite |
 | **Testing** | Vitest · Supertest (API, against a real SQLite DB) · Testing Library (UI) |
-| **Tests** | **92 passing** (68 API + 24 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
+| **Tests** | **100 passing** (73 API + 27 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
 
 ---
 
@@ -36,6 +36,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 
 **For admins**
 - An admin console listing every upcoming event, with **create, edit, delete** and **add seats**.
+- **Custom categories:** the brief lists categories as examples ("e.g., concert, conference, sports, theatre"), so the event form offers those four plus **Custom…** (for example "Stand-up Comedy"). A custom category gets its own badge, search chip and category tile automatically.
 - Server-side rules such as duplicate event codes appear inline in the form, in plain language.
 
 **Quality details**
@@ -106,9 +107,9 @@ To run on **PostgreSQL**, change `provider` in `prisma/schema.prisma` to `"postg
 ## Running the tests
 
 ```bash
-cd backend  && npm test             # 68 API tests against a real SQLite test DB
+cd backend  && npm test             # 73 API tests against a real SQLite test DB
 cd backend  && npm run test:coverage
-cd frontend && npm test             # 24 component, domain-rule and API-client tests
+cd frontend && npm test             # 27 component, domain-rule and API-client tests
 ```
 
 The backend suite uses a separate `test.db` and truncates tables before every test, so tests are isolated and repeatable. The full verbatim output is in **[docs/test-report.md](docs/test-report.md)**.
@@ -131,7 +132,7 @@ All endpoints except auth need `Authorization: Bearer <token>`. 🔒 = admin onl
 | GET | `/api/bookings/me` | The caller's bookings, newest first |
 | POST | `/api/bookings/:id/cancel` | Cancel your own booking |
 
-**Event:** `id, code, name, venue, category (concert|conference|sports|theatre), dateTime, ticketPrice, seatsAvailable, description`
+**Event:** `id, code, name, venue, category (suggested: concert|conference|sports|theatre, or any custom label up to 40 chars), dateTime, ticketPrice, seatsAvailable, description`
 **Booking:** `id, tickets, totalPrice, status (CONFIRMED|CANCELLED), bookedAt, cancelledAt, event`
 
 **Error codes:** `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `EMAIL_TAKEN`, `EVENT_CODE_TAKEN`, `NOT_ENOUGH_SEATS`, `EVENT_ALREADY_STARTED`, `ALREADY_CANCELLED` (409).
