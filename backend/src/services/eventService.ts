@@ -63,7 +63,8 @@ function buildSearchWhere(q: SearchEventsQuery, now = new Date()): Prisma.EventW
       : undefined;
 
   return {
-    dateTime: { gte: from, ...(q.to ? { lte: q.to } : {}) },
+    // gt now (not gte): an event starting this instant can no longer be booked, so it is not listed.
+    dateTime: { gt: now, gte: from, ...(q.to ? { lte: q.to } : {}) },
     // SQLite LIKE (used by `contains`) is case-insensitive for ASCII text.
     ...(q.name ? { name: { contains: q.name } } : {}),
     ...(q.venue ? { venue: { contains: q.venue } } : {}),

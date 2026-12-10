@@ -9,7 +9,11 @@ const email = z
 export const registerSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(100),
   email,
-  password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    // bcrypt ignores everything after 72 bytes, so a longer password would not mean what the user thinks.
+    .refine((p) => Buffer.byteLength(p, 'utf8') <= 72, 'Password is too long (at most 72 bytes)'),
 });
 
 export const loginSchema = z.object({

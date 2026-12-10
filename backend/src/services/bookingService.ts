@@ -17,11 +17,27 @@ const toBookingDto = (b: Booking & { event: Event }) => ({
 const eventStarted = () =>
   AppError.conflict('EVENT_ALREADY_STARTED', 'This event has already started, so it can no longer be changed');
 
-const notEnoughSeats = (left: number) =>
+/** Largest value the Int money columns can hold (SQLite via Prisma maps Int to 32-bit). */
+const MAX_CENTS = 2_147_483_647;
+
+const notEnoughSeats = (left: number, requested: number) =>
   AppError.conflict(
     'NOT_ENOUGH_SEATS',
     left === 0 ? 'This event is sold out' : `Only ${left} seat${left === 1 ? '' : 's'} left for this event`,
+    { requested, available: left },
   );
+
+/**
+ * Price x tickets in paise. Throwing here (inside the transaction) rolls back the seat
+ * decrement, so an oversized booking is refused cleanly instead of failing with a 500.
+ */
+const totalCents = (priceCents: number, tickets: number) => {
+  const total = priceCents * tickets;
+  if (total > MAX_CENTS) {
+    throw AppError.badRequest('BOOKING_TOO_LARGE', 'This booking is too large to process in one go. Please book fewer tickets.');
+  }
+  return total;
+};
 
 const alreadyCancelled = () => AppError.conflict('ALREADY_CANCELLED', 'This booking is already cancelled');
 
@@ -44,7 +60,7 @@ export async function bookTickets(userId: string, eventId: string, tickets: numb
     if (!event) throw AppError.notFound('Event');
     if (count === 0) {
       if (event.dateTime <= now) throw eventStarted();
-      throw notEnoughSeats(event.seatsAvailable);
+      throw notEnoughSeats(event.seatsAvailable, tickets);
     }
 
     const booking = await tx.booking.create({
@@ -53,7 +69,7 @@ export async function bookTickets(userId: string, eventId: string, tickets: numb
         eventId,
         tickets,
         // Price is captured now, so later price changes never alter what was paid.
-        totalPriceCents: event.ticketPriceCents * tickets,
+        totalPriceCents: totalCents(event.ticketPriceCents, tickets),
         status: 'CONFIRMED',
       },
       include: { event: true },

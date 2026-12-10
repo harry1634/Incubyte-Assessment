@@ -231,12 +231,14 @@ describe('booking edge cases found in review', () => {
   });
 
   it('does not list an event at the exact moment it starts, since it can no longer be booked', async () => {
-    const startsNow = new Date('2027-03-01T18:00:00.000Z');
+    // A minute ahead: close enough that the test user's 1-hour token is still valid at the frozen time.
+    const startsNow = new Date(Math.ceil(Date.now() / 1000) * 1000 + 60_000);
     const event = await insertEvent({ dateTime: startsNow.toISOString() });
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(startsNow);
 
     const res = await request(app).get('/api/events').set('Authorization', alice);
+    expect(res.status).toBe(200);
     expect(res.body.map((e: { id: string }) => e.id)).not.toContain(event.id);
   });
 });

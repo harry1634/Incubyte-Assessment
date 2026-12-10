@@ -7,7 +7,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 | **Backend** | Node.js · TypeScript · Express · Prisma · SQLite · JWT · Zod |
 | **Frontend** | React 19 · TypeScript · Tailwind CSS v4 · React Router · Vite |
 | **Testing** | Vitest · Supertest (API, against a real SQLite DB) · Testing Library (UI) |
-| **Tests** | **115 passing** (73 API + 42 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
+| **Tests** | **127 passing** (85 API + 42 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
 
 ---
 
@@ -103,7 +103,8 @@ The seed includes a nearly sold-out event (3 seats) and a sold-out one, so every
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | SQLite file. `?connection_limit=1` is intentional (see [design decisions](#architecture-and-design-decisions)) |
-| `JWT_SECRET`, `JWT_EXPIRES_IN` | Token signing key and lifetime |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | Token signing key (at least 32 characters; the API refuses shorter ones) and lifetime (`1d`, `12h`, or plain seconds such as `3600`) |
+| `AUTH_RATE_LIMIT` | Login/register attempts allowed per IP per 15 minutes (default 20) |
 | `PORT`, `CLIENT_ORIGIN` | API port and the origin allowed by CORS |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credentials for the seeded admin |
 
@@ -112,7 +113,7 @@ To run on **PostgreSQL**, change `provider` in `prisma/schema.prisma` to `"postg
 ## Running the tests
 
 ```bash
-cd backend  && npm test             # 73 API tests against a real SQLite test DB
+cd backend  && npm test             # 85 API tests against a real SQLite test DB
 cd backend  && npm run test:coverage
 cd frontend && npm test             # 42 component, domain-rule, session, theme, admin-filter, countdown and API-client tests
 ```
@@ -168,7 +169,9 @@ Decisions worth calling out:
 - **Money as integer cents.** Stored as `ticketPriceCents` / `totalPriceCents` to avoid floating-point drift; the API exposes decimal amounts.
 - **Price frozen at booking.** `totalPrice` is computed from the price at the moment of booking. A test changes the event price afterwards and checks that the booking total is unchanged.
 - **Case-insensitive uniqueness.** Event codes are normalised to upper case and emails to lower case before they hit the unique index, so `dup-1` and `DUP-1` collide as users would expect.
-- **Security by default.** Roles cannot be self-assigned. Login returns the same error for an unknown email and a wrong password, so it cannot be used to discover accounts. Passwords are bcrypt-hashed. Unexpected errors return a generic 500 with no internals, and a test enforces this.
+- **Security by default.** Roles cannot be self-assigned. Login returns the same error for an unknown email and a wrong password, and always runs a bcrypt comparison (against a dummy hash when the email is unknown), so neither the message nor the response time reveals which accounts exist. Passwords are bcrypt-hashed and capped at bcrypt's 72-byte limit. JWTs are pinned to HS256 and must carry an expiry, a subject and a known role. The secret must be at least 32 characters. Login and register are rate-limited per IP (429 `TOO_MANY_REQUESTS`) and sent with `Cache-Control: no-store`. Unexpected errors return a generic 500 with no internals, and a test enforces this.
+- **Overflow-safe totals.** Money columns are 32-bit integers of paise. A booking whose total would not fit is refused with `BOOKING_TOO_LARGE` (400) inside the transaction, so the seat decrement rolls back instead of the request failing with a 500.
+- **Deliberate trade-offs (documented, not oversights).** Cancelling someone else's booking returns **403**, as the brief's "only the owner can cancel" rule implies, rather than hiding the booking behind a 404. Deleting an event removes its bookings (the admin UI warns first). Tokens are stateless, so a demoted admin keeps access until the token expires (there is no role-management feature in scope). Lists are not paginated, because the brief does not ask for it and the data set is small. Duplicate-email registration answers 409, which reveals that an account exists; hiding it would need an email-verification flow.
 - **Admins can book too, on purpose.** The brief marks only event create/update/delete and add-seats as admin-only; booking is listed as "Protected", so any logged-in account may book, as box-office staff do in real systems. Bookings belong to the account that made it, so an admin's bookings never affect anyone else's.
 - **Rules in two places, one source of truth.** The UI mirrors the booking rules (`bookability`, `canCancel`) so it can disable buttons up front, but the API enforces every rule independently and the UI shows the server's message when they disagree.
 
@@ -204,6 +207,7 @@ test(web): …booking UI rules (red)  →  feat(web): … (green)
 
 ### Tools
 - **Claude Code** (Anthropic, model Claude Opus 5.5), run as an agent in VS Code with access to the terminal and the repository.
+- **ChatGPT**, as an independent reviewer of the finished code (transcript in [`prompts/chatgpt.md`](prompts/chatgpt.md)).
 
 ### How I used it
 I used Claude Code as a pair programmer for the whole build. I gave it the assessment brief and directed the approach; it proposed designs, wrote tests and code, ran the suites and reported back. In particular:
@@ -214,6 +218,7 @@ I used Claude Code as a pair programmer for the whole build. I gave it the asses
 - **Refactoring under test.** Moving search filtering from in-memory into the database query was done as its own commit, with the existing tests proving behaviour did not change.
 - **Frontend.** Generating the React components, Tailwind design system and component tests, again test-first for the logic that matters (when Book and Cancel are allowed, ticket stepper limits).
 - **Documentation.** Drafting this README and generating the test report from real test output.
+- **A second opinion from another AI.** Once the app worked, I had **ChatGPT** review the code independently: business rules and concurrency, authentication security and API design. I brought its findings back to Claude Code and checked each one against the actual code instead of applying them blindly. Most were real and were fixed test-first: strict JWT claims, a numeric `JWT_EXPIRES_IN` being read as milliseconds, timing-based account discovery, bcrypt's 72-byte limit, a concurrent-registration 500, rate limiting, and a booking-total overflow. Some I declined with reasons, such as renaming the brief's endpoints, switching the ownership check to 404, and adding pagination. Both decisions are recorded in the design notes above.
 
 Every commit where AI was involved carries a `Co-Authored-By` trailer. The complete, unedited chat history is in [`prompts/`](prompts/).
 
