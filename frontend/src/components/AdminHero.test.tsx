@@ -69,4 +69,27 @@ describe('AdminHero', () => {
     renderHero([makeEvent({ dateTime: future })], null);
     expect(kpi('Bookings today').getByText('—')).toBeInTheDocument();
   });
+
+  it("sums up today's sales in the subtitle", () => {
+    renderHero([makeEvent({ id: '1', dateTime: future, seatsAvailable: 0 }), makeEvent({ id: '2', dateTime: future, seatsAvailable: 3 })]);
+    expect(screen.getByText("3 bookings and ₹2,450 taken today. 2 events are running low on seats.")).toBeInTheDocument();
+  });
+
+  it('says all is well when no event needs attention', () => {
+    renderHero([makeEvent({ dateTime: future, seatsAvailable: 200 })]);
+    expect(screen.getByText(/every event is selling smoothly/i)).toBeInTheDocument();
+  });
+
+  it('badges Add seats with the number of events that need seats', () => {
+    renderHero([makeEvent({ id: '1', dateTime: future, seatsAvailable: 0 }), makeEvent({ id: '2', dateTime: future, seatsAvailable: 3 })]);
+    expect(screen.getByRole('link', { name: /add seats.*2 events need seats/i })).toBeInTheDocument();
+  });
+
+  it('shows how much of the house is sold', () => {
+    // 120 sold, 40 still open: 75% sell-through.
+    renderHero([makeEvent({ dateTime: future, seatsAvailable: 40 })]);
+    const meter = screen.getByRole('meter', { name: /sell-through/i });
+    expect(meter).toHaveAttribute('aria-valuenow', '75');
+    expect(screen.getByText('75%')).toBeInTheDocument();
+  });
 });
