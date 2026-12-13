@@ -188,3 +188,26 @@ export async function cancelBooking(userId: string, bookingId: string) {
     return toBookingDto({ ...booking, event });
   });
 }
+
+/** Dashboard numbers for admins. Only confirmed bookings count; "today" is the server's calendar day. */
+export async function adminStats(now = new Date()) {
+  const startOfDay = new Date(now);
+  startOfDay.setHours(0, 0, 0, 0);
+  const confirmed = { status: 'CONFIRMED' } as const;
+  const [all, today, upcoming] = await Promise.all([
+    prisma.booking.aggregate({ where: confirmed, _sum: { totalPriceCents: true } }),
+    prisma.booking.aggregate({
+      where: { ...confirmed, bookedAt: { gte: startOfDay } },
+      _count: true,
+      _sum: { tickets: true, totalPriceCents: true },
+    }),
+    prisma.booking.aggregate({ where: { ...confirmed, event: { dateTime: { gt: now } } }, _sum: { tickets: true } }),
+  ]);
+  return {
+    bookingsToday: today._count,
+    ticketsToday: today._sum.tickets ?? 0,
+    revenueToday: fromCents(today._sum.totalPriceCents ?? 0),
+    revenue: fromCents(all._sum.totalPriceCents ?? 0),
+    seatsSold: upcoming._sum.tickets ?? 0,
+  };
+}

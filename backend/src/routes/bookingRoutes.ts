@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth';
+import { requireAdmin, requireAuth } from '../middleware/auth';
 import * as bookingService from '../services/bookingService';
 import { asyncHandler } from '../utils/asyncHandler';
 
@@ -10,6 +10,14 @@ bookingRouter.get(
   '/me',
   asyncHandler(async (req, res) => {
     res.json(await bookingService.listForUser(req.auth!.userId));
+  }),
+);
+
+bookingRouter.get(
+  '/stats',
+  requireAdmin,
+  asyncHandler(async (_req, res) => {
+    res.json(await bookingService.adminStats());
   }),
 );
 
