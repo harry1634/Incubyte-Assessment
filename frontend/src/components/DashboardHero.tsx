@@ -34,6 +34,8 @@ export function DashboardHero({
   chip,
   onBook,
   emptyHint,
+  footer,
+  loading = false,
 }: {
   eyebrow: ReactNode;
   firstName?: string;
@@ -49,6 +51,10 @@ export function DashboardHero({
   chip?: ReactNode;
   onBook: (event: EventItem) => void;
   emptyHint: string;
+  /** Optional extra under the actions, e.g. the admin sell-through meter. */
+  footer?: ReactNode;
+  /** True while events are loading: shows a placeholder card, not "nothing on sale". */
+  loading?: boolean;
 }) {
   return (
     <section className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden bg-gradient-to-b from-white via-white to-zinc-50">
@@ -69,11 +75,12 @@ export function DashboardHero({
               {firstName ? `, ${firstName}` : ''} <span aria-hidden>👋</span>
             </p>
             <h1 className="mt-2 text-[2.4rem] font-extrabold leading-[1.05] tracking-tight text-zinc-950 sm:text-5xl xl:text-[3.6rem]">{headline}</h1>
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-zinc-700">{subtitle}</p>
+            <p className="mt-5 max-w-lg text-balance text-lg leading-relaxed text-zinc-700">{subtitle}</p>
             <div className="mt-7 flex flex-wrap gap-3">{actions}</div>
+            {footer}
           </div>
 
-          <HeroVisual featured={featured} accents={accents} chip={chip} onBook={onBook} emptyHint={emptyHint} />
+          <HeroVisual featured={featured} accents={accents} chip={chip} onBook={onBook} emptyHint={emptyHint} loading={loading} />
         </div>
 
         <dl className="relative mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
@@ -107,7 +114,9 @@ function HeroVisual({
   chip,
   onBook,
   emptyHint,
+  loading,
 }: {
+  loading: boolean;
   featured?: EventItem;
   accents: string[];
   chip?: ReactNode;
@@ -148,6 +157,8 @@ function HeroVisual({
 
       {featured ? (
         <NextUpCard event={featured} onBook={onBook} />
+      ) : loading ? (
+        <div className="relative mx-3 -mt-12 h-24 animate-pulse rounded-3xl bg-white shadow-2xl shadow-violet-900/20 ring-1 ring-black/5 sm:absolute sm:bottom-0 sm:left-8 sm:right-8 sm:mx-0 sm:mt-0" aria-hidden />
       ) : (
         <div className="relative mx-3 -mt-12 rounded-3xl bg-white p-5 text-center shadow-2xl shadow-violet-900/20 ring-1 ring-black/5 sm:absolute sm:bottom-0 sm:left-8 sm:right-8 sm:mx-0 sm:mt-0">
           <p className="font-bold text-zinc-900">No events on sale right now</p>

@@ -87,6 +87,7 @@ export function UserHero({
       accents={accentImages(list, onSale[0])}
       chip={chip}
       onBook={onBook}
+      loading={events === null}
       emptyHint="New events are added all the time."
     />
   );
