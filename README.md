@@ -7,7 +7,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 | **Backend** | Node.js · TypeScript · Express · Prisma · SQLite · JWT · Zod |
 | **Frontend** | React 19 · TypeScript · Tailwind CSS v4 · React Router · Vite |
 | **Testing** | Vitest · Supertest (API, against a real SQLite DB) · Testing Library (UI) |
-| **Tests** | **154 passing** (100 API + 54 UI) · **97% line coverage** on the backend. See [test report](docs/test-report.md) |
+| **Tests** | **180 passing** (106 API + 74 UI) · **97% line coverage** on the backend. See [test report](docs/test-report.md) |
 
 ---
 
@@ -118,9 +118,9 @@ To run on **PostgreSQL**, change `provider` in `prisma/schema.prisma` to `"postg
 ## Running the tests
 
 ```bash
-cd backend  && npm test             # 100 API tests against a real SQLite test DB
+cd backend  && npm test             # 106 API tests against a real SQLite test DB
 cd backend  && npm run test:coverage
-cd frontend && npm test             # 54 component, seat-picker, domain-rule, session, theme, admin-filter, countdown and API-client tests
+cd frontend && npm test             # 74 component, seat-picker, dashboard, domain-rule, session, theme, admin-filter, countdown and API-client tests
 ```
 
 The backend suite uses a separate `test.db` and truncates tables before every test, so tests are isolated and repeatable. The full verbatim output is in **[docs/test-report.md](docs/test-report.md)**.
@@ -142,6 +142,7 @@ All endpoints except auth need `Authorization: Bearer <token>`. 🔒 = admin onl
 | POST | `/api/events/:id/book` | `{ "tickets": 2 }` → booking with auto-assigned seats, or `{ "tickets": 2, "seats": ["C7", "C8"] }` for chosen seats |
 | POST 🔒 | `/api/events/:id/add-seats` | `{ "seats": 50 }` → updated event |
 | GET | `/api/bookings/me` | The caller's bookings, newest first |
+| GET 🔒 | `/api/bookings/stats` | Dashboard numbers: `{ bookingsToday, ticketsToday, revenueToday, revenue, seatsSold }` (confirmed bookings only) |
 | POST | `/api/bookings/:id/cancel` | Cancel your own booking |
 
 **Event:** `id, code, name, venue, category (suggested: concert|conference|sports|theatre, or any custom label up to 40 chars), dateTime, ticketPrice, seatsAvailable, description`
@@ -214,23 +215,52 @@ test(web): …booking UI rules (red)  →  feat(web): … (green)
 
 ## My AI Usage
 
-### Tools
-- **Claude Code** (Anthropic, model Claude Opus 5.5), run as an agent in VS Code with access to the terminal and the repository.
-- **ChatGPT**, as an independent reviewer of the finished code (transcript in [`prompts/chatgpt.md`](prompts/chatgpt.md)).
+I used AI throughout this project and I want to be clear about where and how. The conversations I can share are in [`prompts/`](prompts/), and every commit where AI helped carries a `Co-Authored-By` trailer.
 
-### How I used it
-I used Claude Code as a pair programmer for the whole build. I gave it the assessment brief and directed the approach; it proposed designs, wrote tests and code, ran the suites and reported back. In particular:
+### AI tools used
 
-- **Planning and stack choice.** It checked my machine first (no PostgreSQL or Docker installed) and suggested SQLite through Prisma, which the brief allows and which lets a reviewer run the project with zero setup. The schema is written so that moving to Postgres means changing one line.
-- **Writing the tests first.** For each feature the failing tests were written and committed before the implementation. I made sure the tests encode *every* business rule from the brief, including the edge cases that are easy to miss: fractional and string ticket counts, keeping seats unchanged on rejection, price frozen at booking time, case-insensitive duplicate codes, and identical login errors to prevent account enumeration.
-- **Debugging a real concurrency bug.** I asked for a test that fires parallel bookings at the last seats. It failed with Prisma "socket timeout" errors. Instead of raising the timeout, we got the underlying error, found that parallel SQLite transactions were blocking each other's locks, restructured booking and cancellation to "write first, diagnose after" with guarded conditional updates, and set `connection_limit=1`. The test now passes reliably.
-- **Refactoring under test.** Moving search filtering from in-memory into the database query was done as its own commit, with the existing tests proving behaviour did not change.
-- **Frontend.** Generating the React components, Tailwind design system and component tests, again test-first for the logic that matters (when Book and Cancel are allowed, ticket stepper limits).
-- **Documentation.** Drafting this README and generating the test report from real test output.
-- **A second opinion from another AI.** Once the app worked, I had **ChatGPT** review the code independently: business rules and concurrency, authentication security and API design. I brought its findings back to Claude Code and checked each one against the actual code instead of applying them blindly. Most were real and were fixed test-first: strict JWT claims, a numeric `JWT_EXPIRES_IN` being read as milliseconds, timing-based account discovery, bcrypt's 72-byte limit, a concurrent-registration 500, rate limiting, and a booking-total overflow. Some I declined with reasons, such as renaming the brief's endpoints, switching the ownership check to 404, and adding pagination. Both decisions are recorded in the design notes above.
+| Tool | Used for |
+|---|---|
+| **Claude Code** (Anthropic, model Claude Opus 5.5), run as an agent in VS Code with access to the terminal and the repository | Building the project with me: stack choice, failing tests first, the implementation, debugging, refactoring, the React UI and the documentation |
+| **Claude** (Anthropic), in the claude.ai web app | Brainstorming ideas and design discussion. Shared chat: [`prompts/claude-chat.md`](prompts/claude-chat.md) |
+| **ChatGPT** (OpenAI) | An independent review of the finished code: business rules, concurrency, authentication security and API design. Transcript: [`prompts/chatgpt.md`](prompts/chatgpt.md) |
 
-Every commit where AI was involved carries a `Co-Authored-By` trailer. [`prompts/`](prompts/) contains the complete, unedited ChatGPT review conversation ([`prompts/chatgpt.md`](prompts/chatgpt.md)).
+### How I used them
 
+**1. Planning and stack (Claude Code).** It checked my machine first (no PostgreSQL or Docker installed) and suggested SQLite through Prisma, which the brief allows and which lets a reviewer run the project with zero setup. The schema is written so that moving to Postgres means changing one line. The backend is layered as routes → services, with validation schemas in front, so each business rule lives in one place.
+
+**2. Writing the tests first (Claude Code).** For each feature the failing tests were written and committed before the implementation. I made sure the tests encode *every* business rule from the brief, including the edge cases that are easy to miss: fractional and string ticket counts, keeping seats unchanged on rejection, price frozen at booking time, case-insensitive duplicate codes, and identical login errors to prevent account enumeration.
+
+**3. Debugging a real concurrency bug (Claude Code).** I asked for a test that fires parallel bookings at the last seats. It failed with Prisma "socket timeout" errors. Instead of raising the timeout, we got the underlying error, found that parallel SQLite transactions were blocking each other's locks, restructured booking and cancellation to "write first, diagnose after" with guarded conditional updates, and set `connection_limit=1`. The test now passes reliably.
+
+**4. Seat selection and stadium seating (Claude Code).** I asked for BookMyShow-style seat selection: users see the stage, screen or pitch, pick their seats, and a seat someone has chosen cannot be booked by anyone else. Later I asked for round stadium seating too. The tests came first, including one that fires two bookings for the same seat at once and expects exactly one to win. A unique database index on `(event, seat)` is what guarantees one holder per seat, and the brief's count-only booking still works by assigning seats automatically.
+
+**5. Design review of the dashboard.** I brought an outside design critique of my admin dashboard into the build. I applied most of it: a role-aware header for admins (actions and live box-office numbers, backed by a new admin-only stats endpoint), a cleaner headline line break, a hero photo that matches the featured event, darker secondary text and less empty space above the event list. I tried its suggestion of a flat theme button and went back to my original day/night switch because I preferred it. When the role-aware version came out too plain, I asked for the photo-led design back with floating images, and kept both roles on one shared layout.
+
+**6. Refactoring, frontend and documentation (Claude Code).** Moving search filtering from in-memory into the database query was done as its own commit, with the existing tests proving behaviour did not change. Claude Code also generated the React components, the Tailwind design system and the component tests, test-first for the logic that matters (when Book and Cancel are allowed, seat selection, the dashboard numbers), and drafted this README and the test report from real test output.
+
+**7. A second opinion from another AI (ChatGPT).** Once the app worked, I had ChatGPT review the code independently. I brought its findings back to Claude Code and checked each one against the actual code instead of applying them blindly. Most were real and were fixed test-first: strict JWT claims, a numeric `JWT_EXPIRES_IN` being read as milliseconds, timing-based account discovery, bcrypt's 72-byte limit, a concurrent-registration 500, rate limiting, and a booking-total overflow. Some I declined with reasons, such as renaming the brief's endpoints, switching the ownership check to 404, and adding pagination. Both decisions are recorded in the design notes above.
+
+### What I did myself
+- **Product decisions.** Custom event categories, removing a 10-ticket limit the brief never asked for, seat selection on a map, a round stadium layout for sports, and a separate dashboard for admins.
+- **Questioning the output.** I noticed admins could book tickets and asked whether that was intended; I kept it only after checking the brief allows it. I asked for every business rule to be verified against the code, which surfaced a real bug: two admins saving the same event code at the same moment got a 500 instead of a clear "code taken" error.
+- **Design direction.** I rejected the first UI when it looked misaligned and flat, gave reference designs until it matched what I wanted, and turned down changes I did not like, such as the flat theme button.
+
+### How I checked the AI's output
+- Every change, from either AI, had to make a failing test pass first, and both suites are run before each commit. Results and coverage are in [docs/test-report.md](docs/test-report.md).
+- The UI was checked in a real browser, in light and dark themes and on mobile, before each change was committed, and I sent back anything that looked wrong.
+- Review findings were checked against the real code, not applied blindly; the ones I declined are documented with reasons.
+
+### Responsible use
+Every AI-assisted commit carries a co-author trailer, for example:
+
+```
+feat(api): GET /api/bookings/stats for admins: bookings and revenue today, total revenue, seats sold (green)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
+Event and login photos are from Unsplash under the Unsplash licence, credited in [`frontend/public/images/CREDITS.md`](frontend/public/images/CREDITS.md).
 
 ### Reflection
 I used AI as a fast pair programmer, but I kept the decisions to myself. Claude Code wrote most of the code and tests; my job was to steer it and question it. When the first UI looked misaligned and the colours felt flat, I rejected it and gave reference designs until it matched what I had in mind. When I noticed admins could book tickets, I asked whether that was intended, checked it against the brief and kept it only because the brief allows it. I asked for every business rule to be verified against the code, which surfaced a real bug: two admins saving the same event code at the same moment got a 500 instead of a clear "code taken" error. I also made product calls the AI would not have made on its own, such as allowing custom event categories and removing a 10-ticket limit that the brief never asked for.
