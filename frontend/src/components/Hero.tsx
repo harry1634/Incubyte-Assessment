@@ -4,7 +4,7 @@ import { bookability, LOW_STOCK_THRESHOLD } from '../lib/eventRules';
 import { dateParts, formatPrice } from '../lib/format';
 import type { EventItem } from '../lib/types';
 import { ArrowRightIcon, BoltIcon, CalendarIcon, GridIcon, MapPinIcon, SeatIcon, TicketIcon } from './icons';
-import { Button, CategoryBadge, Sparks } from './ui';
+import { Button, CategoryBadge } from './ui';
 
 /**
  * Dashboard hero. Everything shown is live data: the stats, the "next up" card
@@ -40,8 +40,8 @@ export function Hero({
         aria-hidden
       />
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-14 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10 lg:px-8 lg:pb-10">
-        <div className="animate-fade-up">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pb-8 pt-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:pb-8">
+        <div className="animate-fade-up lg:pr-8">
           <span className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white/80 px-3.5 py-1.5 text-sm font-semibold text-violet-700 shadow-sm backdrop-blur">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -50,21 +50,25 @@ export function Hero({
             {events ? `${bookable.length} events open for booking` : 'Live seat availability'}
           </span>
 
-          <p className="mt-6 text-lg font-semibold text-zinc-700">Hey {firstName} 👋</p>
-          <h1 className="mt-2 text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-zinc-950 sm:text-6xl xl:text-[4.25rem]">
-            Find your next <span className="text-gradient">live</span>{' '}
-            <span className="relative inline-block">
-              <span className="text-gradient">moment</span>
+          <p className="mt-4 text-lg font-semibold text-zinc-800">Hey {firstName} 👋</p>
+          {/* Breaks as "Find your next / live moment", never leaving "moment" on its own. */}
+          <h1 className="mt-2 text-[2.4rem] font-extrabold leading-[1.05] tracking-tight text-zinc-950 sm:text-5xl xl:text-[3.6rem]">
+            Find your next <br className="hidden sm:inline" />
+            <span className="whitespace-nowrap">
+              <span className="text-gradient">live</span>{' '}
+              <span className="relative inline-block">
+                <span className="text-gradient">moment</span>
               <svg viewBox="0 0 200 12" className="absolute -bottom-2.5 left-[12%] w-[80%] text-violet-500" fill="none" aria-hidden>
-                <path d="M3 9c50-6 120-8 194-4" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-              </svg>
+                  <path d="M3 9c50-6 120-8 194-4" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                </svg>
+              </span>
             </span>
           </h1>
-          <p className="mt-7 max-w-lg text-lg leading-relaxed text-zinc-600">
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-zinc-700">
             Concerts, conferences, matches and shows, all in one place. Seats update live, so grab yours while they last.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
             <Button onClick={onExplore} className="px-6 py-3.5 text-base">
               Explore events <ArrowRightIcon className="size-5" />
             </Button>
@@ -77,7 +81,7 @@ export function Hero({
             </Link>
           </div>
 
-          <dl className="mt-10 grid max-w-xl grid-cols-3 gap-3 divide-zinc-200 sm:flex sm:gap-0 sm:divide-x">
+          <dl className="mt-7 grid max-w-xl grid-cols-3 gap-3 divide-zinc-200 sm:flex sm:gap-0 sm:divide-x">
             {(stats ?? Array.from({ length: 3 }, () => null)).map((s, i) => (
               <div key={i} className={`flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 ${i === 0 ? 'sm:pr-5' : 'sm:px-5'}`}>
                 {s ? (
@@ -87,7 +91,7 @@ export function Hero({
                     </span>
                     {/* Label first in the DOM (dt before dd) for screen readers, value shown on top visually. */}
                     <div className="flex flex-col-reverse">
-                      <dt className="whitespace-nowrap text-xs font-medium text-zinc-500 sm:text-sm">{s.label}</dt>
+                      <dt className="whitespace-nowrap text-xs font-medium text-zinc-700 sm:text-sm">{s.label}</dt>
                       <dd className="text-2xl font-extrabold tracking-tight text-zinc-900">{s.value}</dd>
                     </div>
                   </>
@@ -115,24 +119,20 @@ function HeroVisual({
   onBook: (event: EventItem) => void;
 }) {
   return (
-    <div className="relative mx-auto w-full max-w-xl animate-fade-up pb-6 sm:pb-16 lg:max-w-none">
+    <div className="relative mx-auto w-full max-w-xl animate-fade-up pb-6 sm:pb-14 lg:max-w-none">
       {/* Tilted violet blob behind the photo */}
       <div className="absolute -inset-x-6 -bottom-2 top-6 -z-0 -rotate-6 rounded-[3rem] bg-gradient-to-br from-violet-200/80 via-fuchsia-100/70 to-violet-100/40" aria-hidden />
 
       <div className="relative overflow-hidden rounded-[2.25rem] border-[6px] border-white shadow-2xl shadow-violet-900/25 [transform:perspective(1400px)_rotateY(-6deg)_rotate(1.5deg)]">
-        <img src="/images/crowd.jpg" alt="A crowd raising their hands at a concert under violet stage lights" className="aspect-[5/4] w-full object-cover object-[50%_60%] sm:aspect-[16/11]" />
+        {/* The photo matches the featured event's category, so a play never shows a rock crowd. */}
+        <img
+          src={nextUp ? eventImage(nextUp) : '/images/crowd.jpg'}
+          alt={nextUp ? `${nextUp.name}, ${nextUp.category}` : 'A crowd at a live event'}
+          className="aspect-[5/4] max-h-[22rem] w-full object-cover sm:aspect-[16/10]"
+        />
         <div className="absolute inset-0 bg-gradient-to-br from-fuchsia-500/30 via-violet-600/25 to-indigo-500/30 mix-blend-screen" aria-hidden />
         <div className="absolute inset-0 bg-gradient-to-t from-violet-950/30 via-transparent to-transparent" aria-hidden />
       </div>
-
-      {/* Accent photo with sparks */}
-      <Sparks className="absolute -left-14 -top-10 hidden w-10 -rotate-12 text-violet-500 sm:block" />
-      <img
-        src="/images/hero-2.jpg"
-        alt=""
-        aria-hidden
-        className="absolute -left-4 -top-8 hidden size-32 -rotate-[10deg] rounded-3xl border-[6px] border-white object-cover shadow-xl shadow-violet-900/25 sm:block lg:size-40"
-      />
 
       {/* Selling fast alert */}
       {sellingFast && (
@@ -176,7 +176,7 @@ function NextUpCard({ event, onBook }: { event: EventItem; onBook: (event: Event
         <div className="min-w-0 flex-1">
           <span className="rounded-md bg-violet-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-violet-700">Next up</span>
           <p className="mt-1.5 truncate text-lg font-extrabold text-zinc-900">{event.name}</p>
-          <p className="truncate text-sm text-zinc-500">
+          <p className="truncate text-[15px] text-zinc-700">
             {event.venue} · {time} · {formatPrice(event.ticketPrice)}
           </p>
         </div>

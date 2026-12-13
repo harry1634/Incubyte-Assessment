@@ -98,12 +98,3 @@
   animation: none;
   mix-blend-mode: normal;
 }
-
-@keyframes twinkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.7); }
-  50% { opacity: 1; transform: scale(1); }
-}
-@keyframes drift {
-  from { transform: translateX(-3px); }
-  to { transform: translateX(3px); }
-}
