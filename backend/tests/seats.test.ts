@@ -36,6 +36,27 @@ describe('GET /api/events/:id/seats', () => {
     expect(res.body.rows[0].seats[0]).toBe('A1');
   });
 
+  it('lays out halls as straight rows facing the stage', async () => {
+    const event = await insertEvent({ category: 'concert', seatsAvailable: 25 });
+    expect((await seatMap(event.id)).body.layout).toBe('rows');
+  });
+
+  it('lays out sports events as a stadium bowl: rings around the pitch that grow outward', async () => {
+    const event = await insertEvent({ category: 'sports', seatsAvailable: 100 });
+    const res = await seatMap(event.id);
+
+    expect(res.body.layout).toBe('bowl');
+    const sizes = res.body.rows.map((r: { seats: string[] }) => r.seats.length);
+    expect(sizes).toEqual([24, 30, 36, 10]);
+    expect(res.body.rows[0].seats[0]).toBe('A1');
+  });
+
+  it('books a stadium seat by its ring label', async () => {
+    const event = await insertEvent({ category: 'sports', seatsAvailable: 100 });
+    const res = await book(event.id, { tickets: 1, seats: ['C36'] });
+    expect(res.status).toBe(201);
+  });
+
   it('returns 404 for an unknown event', async () => {
     expect((await seatMap('missing')).status).toBe(404);
   });

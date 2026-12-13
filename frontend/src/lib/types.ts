@@ -40,6 +40,8 @@ export interface SeatRow {
 /** The layout of an event's seats. Large events are general admission (no map). */
 export interface SeatMap {
   generalAdmission: boolean;
+  /** Straight rows facing a stage or screen, or rings around a pitch. */
+  layout: 'rows' | 'bowl';
   totalSeats: number;
   seatsAvailable: number;
   rows: SeatRow[];

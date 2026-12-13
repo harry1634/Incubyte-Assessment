@@ -15,6 +15,7 @@ export const makeEvent = (overrides: Partial<EventItem> = {}): EventItem => ({
 
 export const makeSeatMap = (overrides: Partial<SeatMap> = {}): SeatMap => ({
   generalAdmission: false,
+  layout: 'rows',
   totalSeats: 8,
   seatsAvailable: 7,
   rows: [
@@ -25,7 +26,7 @@ export const makeSeatMap = (overrides: Partial<SeatMap> = {}): SeatMap => ({
   ...overrides,
 });
 
-export const generalAdmission = (seatsAvailable = 3): SeatMap => ({ generalAdmission: true, totalSeats: seatsAvailable, seatsAvailable, rows: [], taken: [] });
+export const generalAdmission = (seatsAvailable = 3): SeatMap => ({ generalAdmission: true, layout: 'rows', totalSeats: seatsAvailable, seatsAvailable, rows: [], taken: [] });
 
 export const makeBooking = (overrides: Partial<Booking> = {}): Booking => ({
   id: 'bk-1',
