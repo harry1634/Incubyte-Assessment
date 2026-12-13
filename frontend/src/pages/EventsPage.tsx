@@ -4,16 +4,18 @@ import { BookingDialog } from '../components/BookingDialog';
 import { CategoryTiles } from '../components/CategoryTiles';
 import { EventCard } from '../components/EventCard';
 import { EventCardSkeleton } from '../components/EventCardSkeleton';
+import { AdminHero } from '../components/AdminHero';
 import { Hero, TrendingEvents } from '../components/Hero';
 import { emptyFilters, hasActiveFilters, SearchFilters } from '../components/SearchFilters';
 import { useToast } from '../components/Toast';
 import { Alert, Button, EmptyState } from '../components/ui';
 import { api, type EventFilters } from '../lib/api';
-import { categoriesIn, type EventItem } from '../lib/types';
+import { categoriesIn, type AdminStats, type EventItem } from '../lib/types';
 import { useDebounced } from '../lib/useDebounced';
 
 export function EventsPage() {
   const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const notify = useToast();
   const [filters, setFilters] = useState<EventFilters>(emptyFilters);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -26,6 +28,17 @@ export function EventsPage() {
   const [booking, setBooking] = useState<EventItem | null>(null);
   const debouncedFilters = useDebounced(filters);
   const listRef = useRef<HTMLElement>(null);
+  /** Admin dashboard numbers: undefined while loading, null if they could not be loaded. */
+  const [stats, setStats] = useState<AdminStats | null | undefined>(undefined);
+
+  const loadStats = useCallback(async () => {
+    if (!isAdmin) return;
+    try {
+      setStats(await api.adminStats());
+    } catch {
+      setStats(null);
+    }
+  }, [isAdmin]);
 
   const loadAll = useCallback(async () => {
     try {
@@ -53,7 +66,8 @@ export function EventsPage() {
 
   useEffect(() => {
     loadAll();
-  }, [loadAll]);
+    loadStats();
+  }, [loadAll, loadStats]);
 
   useEffect(() => {
     search(debouncedFilters);
@@ -66,6 +80,7 @@ export function EventsPage() {
     notify(`Booked ${tickets} ticket${tickets > 1 ? 's' : ''} for ${booking.name}${where}`);
     setBooking(null);
     loadAll();
+    loadStats();
     search(debouncedFilters);
   }
 
@@ -76,7 +91,11 @@ export function EventsPage() {
 
   return (
     <div>
-      <Hero firstName={user?.name.split(' ')[0]} events={allEvents} onBook={setBooking} onExplore={scrollToList} />
+      {isAdmin ? (
+        <AdminHero firstName={user?.name.split(' ')[0]} events={allEvents} stats={stats} onBook={setBooking} onExplore={scrollToList} />
+      ) : (
+        <Hero firstName={user?.name.split(' ')[0]} events={allEvents} onBook={setBooking} onExplore={scrollToList} />
+      )}
 
       <div className="pt-4 sm:pt-8">
         <TrendingEvents events={allEvents} onBook={setBooking} onViewAll={scrollToList} />

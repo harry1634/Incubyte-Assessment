@@ -1,4 +1,4 @@
-import type { Booking, Category, EventItem, SeatMap, User } from './types';
+import type { AdminStats, Booking, Category, EventItem, SeatMap, User } from './types';
 
 import { sessionStore } from './session';
 
@@ -103,4 +103,5 @@ export const api = {
     post<Booking>(`/events/${eventId}/book`, seats ? { tickets, seats } : { tickets }),
   myBookings: () => request<Booking[]>('/bookings/me'),
   cancelBooking: (id: string) => post<Booking>(`/bookings/${id}/cancel`),
+  adminStats: () => request<AdminStats>('/bookings/stats'),
 };

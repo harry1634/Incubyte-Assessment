@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AddSeatsDialog } from '../components/AddSeatsDialog';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EventFormDialog } from '../components/EventFormDialog';
@@ -19,12 +20,23 @@ type DialogState =
   | { kind: 'delete'; event: EventItem }
   | null;
 
+const STATUSES: AdminFilters['status'][] = ['all', 'on-sale', 'selling-fast', 'sold-out'];
+const statusParam = (value: string | null): AdminFilters['status'] =>
+  STATUSES.find((s) => s === value) ?? 'all';
+
 export function AdminPage() {
   const notify = useToast();
   const [events, setEvents] = useState<EventItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<DialogState>(null);
-  const [filters, setFilters] = useState<AdminFilters>({ query: '', status: 'all', category: '' });
+  // The dashboard links here with ?new=1 (open the create form) or ?status=sold-out|selling-fast.
+  const [params, setParams] = useSearchParams();
+  const [dialog, setDialog] = useState<DialogState>(() => (params.get('new') === '1' ? { kind: 'create' } : null));
+  const [filters, setFilters] = useState<AdminFilters>(() => ({ query: '', status: statusParam(params.get('status')), category: '' }));
+
+  useEffect(() => {
+    // Consume the shortcut so a refresh or Back does not reopen the form.
+    if (params.has('new') || params.has('status')) setParams({}, { replace: true });
+  }, [params, setParams]);
 
   const load = useCallback(async () => {
     try {
