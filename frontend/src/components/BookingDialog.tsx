@@ -29,7 +29,7 @@ export function BookingDialog({ event, onConfirm, onClose, loadSeatMap = api.sea
     let live = true;
     loadSeatMap(event.id)
       .then((m) => live && setMap(m))
-      .catch(() => live && setMap({ generalAdmission: true, totalSeats: event.seatsAvailable, seatsAvailable: event.seatsAvailable, rows: [], taken: [] }));
+      .catch(() => live && setMap({ generalAdmission: true, layout: 'rows', totalSeats: event.seatsAvailable, seatsAvailable: event.seatsAvailable, rows: [], taken: [] }));
     return () => {
       live = false;
     };

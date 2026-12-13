@@ -3,7 +3,7 @@ import { prisma } from '../db/prisma';
 import { AppError } from '../errors/AppError';
 import { fromCents } from '../utils/money';
 import { toEventDto } from './eventService';
-import { buildRows, isGeneralAdmission } from './seatMap';
+import { buildRows, isGeneralAdmission, layoutFor } from './seatMap';
 
 const toBookingDto = (b: Booking & { event: Event }) => ({
   id: b.id,
@@ -57,13 +57,14 @@ export async function getSeatMap(eventId: string) {
   const held = await prisma.bookedSeat.findMany({ where: { eventId }, select: { seat: true } });
   // Every seat is either still for sale or held by a confirmed booking.
   const totalSeats = event.seatsAvailable + held.length;
+  const layout = layoutFor(event.category);
   if (isGeneralAdmission(totalSeats)) {
-    return { generalAdmission: true, totalSeats, seatsAvailable: event.seatsAvailable, rows: [], taken: [] };
+    return { generalAdmission: true, layout, totalSeats, seatsAvailable: event.seatsAvailable, rows: [], taken: [] };
   }
-  const rows = buildRows(totalSeats);
+  const rows = buildRows(totalSeats, layout);
   const heldSet = new Set(held.map((h) => h.seat));
   const taken = rows.flatMap((r) => r.seats).filter((s) => heldSet.has(s));
-  return { generalAdmission: false, totalSeats, seatsAvailable: event.seatsAvailable, rows, taken };
+  return { generalAdmission: false, layout, totalSeats, seatsAvailable: event.seatsAvailable, rows, taken };
 }
 
 /**
@@ -71,7 +72,9 @@ export async function getSeatMap(eventId: string) {
  * the map and free; with no choice, the first free seats from the front are assigned.
  * Returns [] for general-admission events.
  */
-async function claimSeats(tx: Prisma.TransactionClient, eventId: string, seatsLeftAfter: number, tickets: number, chosen?: string[]) {
+async function claimSeats(tx: Prisma.TransactionClient, event: Event, tickets: number, chosen?: string[]) {
+  const eventId = event.id;
+  const seatsLeftAfter = event.seatsAvailable;
   const held = await tx.bookedSeat.findMany({ where: { eventId }, select: { seat: true } });
   const totalSeats = seatsLeftAfter + tickets + held.length;
   if (isGeneralAdmission(totalSeats)) {
@@ -79,7 +82,7 @@ async function claimSeats(tx: Prisma.TransactionClient, eventId: string, seatsLe
     return [];
   }
 
-  const order = buildRows(totalSeats).flatMap((r) => r.seats);
+  const order = buildRows(totalSeats, layoutFor(event.category)).flatMap((r) => r.seats);
   const heldSet = new Set(held.map((h) => h.seat));
   if (!chosen) return order.filter((s) => !heldSet.has(s)).slice(0, tickets);
 
@@ -114,7 +117,7 @@ export async function bookTickets(userId: string, eventId: string, tickets: numb
     }
 
     // Throwing anywhere below rolls back the seat decrement above.
-    const seats = await claimSeats(tx, eventId, event.seatsAvailable, tickets, chosenSeats);
+    const seats = await claimSeats(tx, event, tickets, chosenSeats);
     const booking = await tx.booking.create({
       data: {
         userId,
