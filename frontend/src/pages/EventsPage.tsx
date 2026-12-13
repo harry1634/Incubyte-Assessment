@@ -5,12 +5,13 @@ import { CategoryTiles } from '../components/CategoryTiles';
 import { EventCard } from '../components/EventCard';
 import { EventCardSkeleton } from '../components/EventCardSkeleton';
 import { AdminHero } from '../components/AdminHero';
-import { Hero, TrendingEvents } from '../components/Hero';
+import { TrendingEvents } from '../components/TrendingEvents';
+import { UserHero } from '../components/UserHero';
 import { emptyFilters, hasActiveFilters, SearchFilters } from '../components/SearchFilters';
 import { useToast } from '../components/Toast';
 import { Alert, Button, EmptyState } from '../components/ui';
 import { api, type EventFilters } from '../lib/api';
-import { categoriesIn, type AdminStats, type EventItem } from '../lib/types';
+import { categoriesIn, type AdminStats, type Booking, type EventItem } from '../lib/types';
 import { useDebounced } from '../lib/useDebounced';
 
 export function EventsPage() {
@@ -30,13 +31,17 @@ export function EventsPage() {
   const listRef = useRef<HTMLElement>(null);
   /** Admin dashboard numbers: undefined while loading, null if they could not be loaded. */
   const [stats, setStats] = useState<AdminStats | null | undefined>(undefined);
+  /** The user's own bookings, for the dashboard numbers: same loading convention. */
+  const [bookings, setBookings] = useState<Booking[] | null | undefined>(undefined);
 
+  /** Loads the numbers the dashboard header needs for this role. */
   const loadStats = useCallback(async () => {
-    if (!isAdmin) return;
     try {
-      setStats(await api.adminStats());
+      if (isAdmin) setStats(await api.adminStats());
+      else setBookings(await api.myBookings());
     } catch {
-      setStats(null);
+      if (isAdmin) setStats(null);
+      else setBookings(null);
     }
   }, [isAdmin]);
 
@@ -94,10 +99,10 @@ export function EventsPage() {
       {isAdmin ? (
         <AdminHero firstName={user?.name.split(' ')[0]} events={allEvents} stats={stats} onBook={setBooking} onExplore={scrollToList} />
       ) : (
-        <Hero firstName={user?.name.split(' ')[0]} events={allEvents} onBook={setBooking} onExplore={scrollToList} />
+        <UserHero firstName={user?.name.split(' ')[0]} events={allEvents} bookings={bookings} onBook={setBooking} onExplore={scrollToList} />
       )}
 
-      <div className="pt-4 sm:pt-8">
+      <div className="pt-2 sm:pt-5">
         <TrendingEvents events={allEvents} onBook={setBooking} onViewAll={scrollToList} />
       </div>
 
