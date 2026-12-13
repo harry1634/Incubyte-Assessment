@@ -32,6 +32,7 @@ model Event {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   bookings        Booking[]
+  bookedSeats     BookedSeat[]
 
   @@index([dateTime])
 }
@@ -45,8 +46,25 @@ model Booking {
   status          String    @default("CONFIRMED") // CONFIRMED | CANCELLED
   bookedAt        DateTime  @default(now())
   cancelledAt     DateTime?
+  seatLabels      String    @default("") // e.g. "A3,A4"; kept after cancellation as a record
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   event           Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  heldSeats       BookedSeat[]
 
   @@index([userId])
+}
+
+/// A seat currently held by a confirmed booking. The unique index is the
+/// guarantee that two people can never hold the same seat; cancelling deletes
+/// the row, which makes the seat bookable again.
+model BookedSeat {
+  id        String  @id @default(uuid())
+  eventId   String
+  bookingId String
+  seat      String
+  event     Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, seat])
+  @@index([bookingId])
 }

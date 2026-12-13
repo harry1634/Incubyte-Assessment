@@ -49,11 +49,18 @@ eventRouter.delete(
   }),
 );
 
+eventRouter.get(
+  '/:id/seats',
+  asyncHandler(async (req, res) => {
+    res.json(await bookingService.getSeatMap(req.params.id));
+  }),
+);
+
 eventRouter.post(
   '/:id/book',
   asyncHandler(async (req, res) => {
-    const { tickets } = bookTicketsSchema.parse(req.body);
-    res.status(201).json(await bookingService.bookTickets(req.auth!.userId, req.params.id, tickets));
+    const { tickets, seats } = bookTicketsSchema.parse(req.body);
+    res.status(201).json(await bookingService.bookTickets(req.auth!.userId, req.params.id, tickets, seats));
   }),
 );
 

@@ -23,6 +23,7 @@ const book = (eventId: string, body: object, auth = alice) =>
 const seatsOf = async (id: string) => (await prisma.event.findUniqueOrThrow({ where: { id } })).seatsAvailable;
 
 describe('GET /api/events/:id/seats', () => {
+  // 20 seats are laid out as rows A (7), B (7) and C (6); 25 as rows of 8.
   it('describes the seat map: rows of labelled seats sized to the event, none taken yet', async () => {
     const event = await insertEvent({ seatsAvailable: 25 });
     const res = await seatMap(event.id);
@@ -115,17 +116,17 @@ describe('booking without choosing seats (the brief\'s { tickets } contract)', (
 describe('cancelling frees the seats', () => {
   it('makes the seats bookable again', async () => {
     const event = await insertEvent({ seatsAvailable: 20 });
-    const booked = await book(event.id, { tickets: 2, seats: ['D1', 'D2'] });
+    const booked = await book(event.id, { tickets: 2, seats: ['C1', 'C2'] });
     await request(app).post(`/api/bookings/${booked.body.id}/cancel`).set('Authorization', alice);
 
     expect((await seatMap(event.id)).body.taken).toEqual([]);
-    expect((await book(event.id, { tickets: 1, seats: ['D1'] }, bob)).status).toBe(201);
+    expect((await book(event.id, { tickets: 1, seats: ['C1'] }, bob)).status).toBe(201);
   });
 
   it('still lists the seats on the cancelled booking for the record', async () => {
     const event = await insertEvent({ seatsAvailable: 20 });
-    const booked = await book(event.id, { tickets: 1, seats: ['E7'] });
+    const booked = await book(event.id, { tickets: 1, seats: ['B7'] });
     const cancelled = await request(app).post(`/api/bookings/${booked.body.id}/cancel`).set('Authorization', alice);
-    expect(cancelled.body.seats).toEqual(['E7']);
+    expect(cancelled.body.seats).toEqual(['B7']);
   });
 });

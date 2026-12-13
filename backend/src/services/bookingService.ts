@@ -1,12 +1,14 @@
-import type { Booking, Event } from '@prisma/client';
+import { Prisma, type Booking, type Event } from '@prisma/client';
 import { prisma } from '../db/prisma';
 import { AppError } from '../errors/AppError';
 import { fromCents } from '../utils/money';
 import { toEventDto } from './eventService';
+import { buildRows, isGeneralAdmission } from './seatMap';
 
 const toBookingDto = (b: Booking & { event: Event }) => ({
   id: b.id,
   tickets: b.tickets,
+  seats: b.seatLabels ? b.seatLabels.split(',') : [],
   totalPrice: fromCents(b.totalPriceCents),
   status: b.status,
   bookedAt: b.bookedAt.toISOString(),
@@ -48,7 +50,55 @@ const alreadyCancelled = () => AppError.conflict('ALREADY_CANCELLED', 'This book
  * request that loses the race updates zero rows and is rejected: no overselling.
  * Only on failure do we read the event, to explain which rule was broken.
  */
-export async function bookTickets(userId: string, eventId: string, tickets: number) {
+/** The seat map for an event: rows of labelled seats and which of them are held. */
+export async function getSeatMap(eventId: string) {
+  const event = await prisma.event.findUnique({ where: { id: eventId } });
+  if (!event) throw AppError.notFound('Event');
+  const held = await prisma.bookedSeat.findMany({ where: { eventId }, select: { seat: true } });
+  // Every seat is either still for sale or held by a confirmed booking.
+  const totalSeats = event.seatsAvailable + held.length;
+  if (isGeneralAdmission(totalSeats)) {
+    return { generalAdmission: true, totalSeats, seatsAvailable: event.seatsAvailable, rows: [], taken: [] };
+  }
+  const rows = buildRows(totalSeats);
+  const heldSet = new Set(held.map((h) => h.seat));
+  const taken = rows.flatMap((r) => r.seats).filter((s) => heldSet.has(s));
+  return { generalAdmission: false, totalSeats, seatsAvailable: event.seatsAvailable, rows, taken };
+}
+
+/**
+ * Picks the seats for a booking inside the booking transaction. Chosen seats must be on
+ * the map and free; with no choice, the first free seats from the front are assigned.
+ * Returns [] for general-admission events.
+ */
+async function claimSeats(tx: Prisma.TransactionClient, eventId: string, seatsLeftAfter: number, tickets: number, chosen?: string[]) {
+  const held = await tx.bookedSeat.findMany({ where: { eventId }, select: { seat: true } });
+  const totalSeats = seatsLeftAfter + tickets + held.length;
+  if (isGeneralAdmission(totalSeats)) {
+    if (chosen?.length) throw AppError.badRequest('INVALID_SEAT', 'This event is general admission, so seats cannot be chosen');
+    return [];
+  }
+
+  const order = buildRows(totalSeats).flatMap((r) => r.seats);
+  const heldSet = new Set(held.map((h) => h.seat));
+  if (!chosen) return order.filter((s) => !heldSet.has(s)).slice(0, tickets);
+
+  const onMap = new Set(order);
+  const unknown = chosen.filter((s) => !onMap.has(s));
+  if (unknown.length) throw AppError.badRequest('INVALID_SEAT', `There is no seat ${unknown.join(', ')} at this event`, { seats: unknown });
+  const taken = chosen.filter((s) => heldSet.has(s));
+  if (taken.length) throw seatTaken(taken);
+  return chosen;
+}
+
+const seatTaken = (seats: string[]) =>
+  AppError.conflict(
+    'SEAT_TAKEN',
+    `Seat${seats.length === 1 ? '' : 's'} ${seats.join(', ')} ${seats.length === 1 ? 'was' : 'were'} just taken by someone else. Please pick again.`,
+    { seats },
+  );
+
+export async function bookTickets(userId: string, eventId: string, tickets: number, chosenSeats?: string[]) {
   return prisma.$transaction(async (tx) => {
     const now = new Date();
     const { count } = await tx.event.updateMany({
@@ -63,17 +113,27 @@ export async function bookTickets(userId: string, eventId: string, tickets: numb
       throw notEnoughSeats(event.seatsAvailable, tickets);
     }
 
+    // Throwing anywhere below rolls back the seat decrement above.
+    const seats = await claimSeats(tx, eventId, event.seatsAvailable, tickets, chosenSeats);
     const booking = await tx.booking.create({
       data: {
         userId,
         eventId,
         tickets,
+        seatLabels: seats.join(','),
         // Price is captured now, so later price changes never alter what was paid.
         totalPriceCents: totalCents(event.ticketPriceCents, tickets),
         status: 'CONFIRMED',
       },
       include: { event: true },
     });
+    try {
+      await tx.bookedSeat.createMany({ data: seats.map((seat) => ({ eventId, bookingId: booking.id, seat })) });
+    } catch (err) {
+      // The unique (event, seat) index is the final guard if another booking slipped in.
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') throw seatTaken(seats);
+      throw err;
+    }
     return toBookingDto(booking);
   });
 }
@@ -117,6 +177,7 @@ export async function cancelBooking(userId: string, bookingId: string) {
       throw eventStarted();
     }
 
+    await tx.bookedSeat.deleteMany({ where: { bookingId } });
     const event = await tx.event.update({
       where: { id: booking.eventId },
       data: { seatsAvailable: { increment: booking.tickets } },
