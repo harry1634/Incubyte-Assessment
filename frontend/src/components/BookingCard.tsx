@@ -3,7 +3,7 @@ import { eventImage } from '../lib/eventImages';
 import { canCancel, hasStarted } from '../lib/eventRules';
 import { dateParts, formatDateTime, formatPrice } from '../lib/format';
 import type { Booking } from '../lib/types';
-import { ClockIcon, MapPinIcon } from './icons';
+import { ClockIcon, MapPinIcon, SeatIcon } from './icons';
 import { CategoryBadge } from './ui';
 
 /** A booking drawn as a tear-off ticket: event on the left, a perforation, then the stub with the price. */
@@ -57,6 +57,14 @@ export function BookingCard({ booking, onCancel }: { booking: Booking; onCancel:
             <MapPinIcon className="size-4 shrink-0 text-zinc-400" />
             <span className="truncate">{event.venue}</span>
           </p>
+          {booking.seats.length > 0 && (
+            <p className="flex min-w-0 items-center gap-1.5">
+              <SeatIcon className="size-4 shrink-0 text-zinc-400" />
+              <span className="truncate">
+                Seat{booking.seats.length === 1 ? '' : 's'} <strong className="font-bold text-violet-700">{booking.seats.join(', ')}</strong>
+              </span>
+            </p>
+          )}
         </div>
         <p className="mt-2 text-xs text-zinc-400">
           Booked {formatDateTime(booking.bookedAt)}

@@ -1,4 +1,4 @@
-import type { Booking, Category, EventItem, User } from './types';
+import type { Booking, Category, EventItem, SeatMap, User } from './types';
 
 import { sessionStore } from './session';
 
@@ -98,7 +98,9 @@ export const api = {
   deleteEvent: (id: string) => request<void>(`/events/${id}`, { method: 'DELETE' }),
   addSeats: (id: string, seats: number) => post<EventItem>(`/events/${id}/add-seats`, { seats }),
 
-  bookTickets: (eventId: string, tickets: number) => post<Booking>(`/events/${eventId}/book`, { tickets }),
+  seatMap: (eventId: string) => request<SeatMap>(`/events/${eventId}/seats`),
+  bookTickets: (eventId: string, tickets: number, seats?: string[]) =>
+    post<Booking>(`/events/${eventId}/book`, seats ? { tickets, seats } : { tickets }),
   myBookings: () => request<Booking[]>('/bookings/me'),
   cancelBooking: (id: string) => post<Booking>(`/bookings/${id}/cancel`),
 };

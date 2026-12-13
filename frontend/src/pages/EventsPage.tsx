@@ -59,10 +59,11 @@ export function EventsPage() {
     search(debouncedFilters);
   }, [debouncedFilters, search]);
 
-  async function confirmBooking(tickets: number) {
+  async function confirmBooking(tickets: number, seats?: string[]) {
     if (!booking) return;
-    await api.bookTickets(booking.id, tickets);
-    notify(`Booked ${tickets} ticket${tickets > 1 ? 's' : ''} for ${booking.name}`);
+    const made = await api.bookTickets(booking.id, tickets, seats);
+    const where = made.seats.length ? ` · seat${made.seats.length > 1 ? 's' : ''} ${made.seats.join(', ')}` : '';
+    notify(`Booked ${tickets} ticket${tickets > 1 ? 's' : ''} for ${booking.name}${where}`);
     setBooking(null);
     loadAll();
     search(debouncedFilters);
