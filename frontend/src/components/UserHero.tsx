@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { countdown } from '../lib/countdown';
+import { accentImages, count, plural, primaryAction, secondaryAction } from '../lib/dashboard';
 import { bookability, canCancel, LOW_STOCK_THRESHOLD } from '../lib/eventRules';
 import type { Booking, EventItem } from '../lib/types';
-import { count, plural, primaryAction, secondaryAction } from '../lib/dashboard';
-import { DashboardHero, FeaturedEvent, NoEventOnSale, type Kpi } from './DashboardHero';
+import { DashboardHero, FloatingChip, Headline, type Kpi } from './DashboardHero';
 import { ArrowRightIcon, BoltIcon, CalendarIcon, ClockIcon, SeatIcon, TicketIcon } from './icons';
 
 /**
@@ -25,7 +25,7 @@ export function UserHero({
 }) {
   const list = events ?? [];
   const onSale = list.filter((e) => bookability(e).canBook);
-  const sellingFast = onSale.filter((e) => e.seatsAvailable <= LOW_STOCK_THRESHOLD).length;
+  const fast = onSale.filter((e) => e.seatsAvailable <= LOW_STOCK_THRESHOLD);
   const openSeats = list.reduce((n, e) => n + e.seatsAvailable, 0);
   const categories = new Set(list.map((e) => e.category)).size;
 
@@ -34,22 +34,34 @@ export function UserHero({
     .sort((a, b) => a.event.dateTime.localeCompare(b.event.dateTime));
   const tickets = upcoming.reduce((n, b) => n + b.tickets, 0);
   const next = upcoming[0];
-  const mine = <T,>(v: T) => (bookings ? v : bookings === null ? '—' : undefined);
+  const mine = (v: string) => (bookings ? v : bookings === null ? '—' : undefined);
 
   const kpis: Kpi[] = [
     next
       ? { icon: ClockIcon, tone: 'bg-violet-100 text-violet-700', label: 'Your next event', value: countdown(next.event.dateTime), hint: next.event.name }
-      : { icon: ClockIcon, tone: 'bg-violet-100 text-violet-700', label: 'Your next event', value: mine('Nothing booked yet'), hint: 'Book a seat below', compact: true },
+      : { icon: ClockIcon, tone: 'bg-violet-100 text-violet-700', label: 'Your next event', value: mine('None yet'), hint: 'Nothing booked yet' },
     { icon: TicketIcon, tone: 'bg-emerald-50 text-emerald-700', label: 'Your tickets', value: mine(count(tickets)), hint: bookings ? plural(upcoming.length, 'upcoming booking') : 'For upcoming events' },
     { icon: CalendarIcon, tone: 'bg-indigo-100 text-indigo-700', label: 'Events on sale', value: events ? count(onSale.length) : undefined, hint: `In ${count(categories)} ${categories === 1 ? 'category' : 'categories'}` },
-    { icon: BoltIcon, tone: 'bg-amber-50 text-amber-700', label: 'Selling fast', value: events ? count(sellingFast) : undefined, hint: `${LOW_STOCK_THRESHOLD} seats or fewer left` },
+    { icon: BoltIcon, tone: 'bg-amber-50 text-amber-700', label: 'Selling fast', value: events ? count(fast.length) : undefined, hint: `${LOW_STOCK_THRESHOLD} seats or fewer left` },
     { icon: SeatIcon, tone: 'bg-sky-50 text-sky-700', label: 'Seats open now', value: events ? count(openSeats) : undefined, hint: 'Updated live' },
   ];
+
+  const chip = fast[0] ? (
+    <FloatingChip
+      icon={BoltIcon}
+      tone="bg-amber-100 text-amber-600"
+      title={`Selling fast · ${fast[0].seatsAvailable} left`}
+      text={fast[0].name}
+      onClick={() => onBook(fast[0])}
+    />
+  ) : next ? (
+    <FloatingChip icon={ClockIcon} tone="bg-violet-100 text-violet-600" title={`Your next event · ${countdown(next.event.dateTime)}`} text={next.event.name} />
+  ) : null;
 
   return (
     <DashboardHero
       eyebrow={
-        <span className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-violet-700">
+        <span className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white/80 px-3.5 py-1.5 text-sm font-semibold text-violet-700 shadow-sm backdrop-blur">
           <span className="relative flex size-2">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
@@ -58,23 +70,24 @@ export function UserHero({
         </span>
       }
       firstName={firstName}
-      subtitle={
-        <>
-          Find your next <span className="text-gradient font-bold">live moment</span>: concerts, talks, matches and shows.
-        </>
-      }
+      headline={<Headline lead="Find your next" accent="live moment" />}
+      subtitle="Concerts, conferences, matches and shows, all in one place. Pick your seats on the map before they go."
       actions={
         <>
           <button type="button" onClick={onExplore} className={primaryAction}>
-            Explore events <ArrowRightIcon className="size-4" />
+            Explore events <ArrowRightIcon className="size-5" />
           </button>
           <Link to="/bookings" className={secondaryAction}>
-            <TicketIcon className="size-4" /> My bookings
+            <TicketIcon className="size-5" /> My bookings
           </Link>
         </>
       }
-      featured={onSale[0] ? <FeaturedEvent event={onSale[0]} onBook={onBook} /> : events && <NoEventOnSale hint="New events are added all the time." />}
       kpis={kpis}
+      featured={onSale[0]}
+      accents={accentImages(list, onSale[0])}
+      chip={chip}
+      onBook={onBook}
+      emptyHint="New events are added all the time."
     />
   );
 }

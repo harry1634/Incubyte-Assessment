@@ -9,6 +9,8 @@
   --color-ink-600: #2c2c3a;
   --animate-fade-up: fade-up 0.4s ease-out both;
   --animate-pop: pop 0.2s ease-out both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-slow: float 8s ease-in-out 1.2s infinite;
 
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(8px); }
@@ -17,6 +19,11 @@
   @keyframes pop {
     from { opacity: 0; transform: scale(0.96); }
     to { opacity: 1; transform: scale(1); }
+  }
+  /* Gentle bob for the floating hero cards and photos. */
+  @keyframes float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -8px; }
   }
 }
 
@@ -97,4 +104,10 @@
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* The floating hero pieces hold still for people who prefer less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-float-slow { animation: none; }
 }
