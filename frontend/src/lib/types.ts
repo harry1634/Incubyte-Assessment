@@ -59,3 +59,12 @@ export interface Booking {
   cancelledAt: string | null;
   event: EventItem;
 }
+
+/** Admin dashboard numbers from GET /api/bookings/stats (confirmed bookings only). */
+export interface AdminStats {
+  bookingsToday: number;
+  ticketsToday: number;
+  revenueToday: number;
+  revenue: number;
+  seatsSold: number;
+}
