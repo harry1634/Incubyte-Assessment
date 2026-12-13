@@ -1,4 +1,4 @@
-import type { Booking, EventItem } from '../lib/types';
+import type { Booking, EventItem, SeatMap } from '../lib/types';
 
 export const makeEvent = (overrides: Partial<EventItem> = {}): EventItem => ({
   id: 'evt-1',
@@ -13,9 +13,24 @@ export const makeEvent = (overrides: Partial<EventItem> = {}): EventItem => ({
   ...overrides,
 });
 
+export const makeSeatMap = (overrides: Partial<SeatMap> = {}): SeatMap => ({
+  generalAdmission: false,
+  totalSeats: 8,
+  seatsAvailable: 7,
+  rows: [
+    { label: 'A', seats: ['A1', 'A2', 'A3', 'A4'] },
+    { label: 'B', seats: ['B1', 'B2', 'B3', 'B4'] },
+  ],
+  taken: ['A2'],
+  ...overrides,
+});
+
+export const generalAdmission = (seatsAvailable = 3): SeatMap => ({ generalAdmission: true, totalSeats: seatsAvailable, seatsAvailable, rows: [], taken: [] });
+
 export const makeBooking = (overrides: Partial<Booking> = {}): Booking => ({
   id: 'bk-1',
   tickets: 2,
+  seats: ['A3', 'A4'],
   totalPrice: 2998,
   status: 'CONFIRMED',
   bookedAt: '2026-12-01T10:00:00Z',

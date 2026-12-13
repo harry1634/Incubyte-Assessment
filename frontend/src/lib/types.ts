@@ -32,9 +32,25 @@ export interface EventItem {
   description: string | null;
 }
 
+export interface SeatRow {
+  label: string;
+  seats: string[];
+}
+
+/** The layout of an event's seats. Large events are general admission (no map). */
+export interface SeatMap {
+  generalAdmission: boolean;
+  totalSeats: number;
+  seatsAvailable: number;
+  rows: SeatRow[];
+  taken: string[];
+}
+
 export interface Booking {
   id: string;
   tickets: number;
+  /** Seat labels such as "A3"; empty for general admission. */
+  seats: string[];
   totalPrice: number;
   status: 'CONFIRMED' | 'CANCELLED';
   bookedAt: string;
