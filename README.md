@@ -7,7 +7,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 | **Backend** | Node.js · TypeScript · Express · Prisma · SQLite · JWT · Zod |
 | **Frontend** | React 19 · TypeScript · Tailwind CSS v4 · React Router · Vite |
 | **Testing** | Vitest · Supertest (API, against a real SQLite DB) · Testing Library (UI) |
-| **Tests** | **127 passing** (85 API + 42 UI) · **98% line coverage** on the backend. See [test report](docs/test-report.md) |
+| **Tests** | **154 passing** (100 API + 54 UI) · **97% line coverage** on the backend. See [test report](docs/test-report.md) |
 
 ---
 
@@ -31,8 +31,9 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 - Register and log in (JWT). Sessions survive refresh, and an expired token logs you out cleanly.
 - A dashboard of upcoming events, soonest first, shown as ticket-style cards with live seat counts and a "Only 3 left!" warning when stock is low.
 - Search by name as you type (debounced), filter by category chips, and open a filter panel for **venue, date range and price range**.
-- A **Book** dialog with a ticket stepper limited to 1 and the seats available, plus a live total. The button is disabled with a clear label when the event is **Sold out** or has **Already started**.
-- **My bookings**, split into *Upcoming* and *Past & cancelled* tabs. Each booking is a tear-off ticket with a countdown ("Tomorrow", "In 4 days"), a booking reference and the price per ticket. A banner shows your next event, stats cover tickets held, spend and cancellations, and **Cancel** asks for confirmation first.
+- **Pick your seats on a map.** The Book dialog shows the venue and lets you choose seats, with a live total. The map faces a stage, a theatre curtain or a screen, depending on the category, and has rows A, B, C… with aisles. **Sports events get a round stadium bowl**: rings of seats around the pitch, split into North, East, South and West stands by gangways. Taken seats are greyed out. If someone grabs a seat while you are choosing, the booking is refused, the map refreshes and you keep your other picks. Every seat is a keyboard-operable button with a label such as "Seat C7, taken".
+- **A seat has exactly one holder.** Booking just a ticket count still works as the brief describes: the server assigns the first free seats. Venues larger than 1,500 seats are general admission, with a ticket stepper instead of a map. The button is disabled with a clear label when the event is **Sold out** or has **Already started**.
+- **My bookings**, split into *Upcoming* and *Past & cancelled* tabs. Each booking is a tear-off ticket with a countdown ("Tomorrow", "In 4 days"), a booking reference and the price per ticket. Each ticket shows its seats. A banner shows your next event, stats cover tickets held, spend and cancellations, and **Cancel** asks for confirmation first.
 
 **For admins**
 - An admin console listing every upcoming event, with **create, edit, delete** and **add seats**. It shows live stats (open seats, unsold seat value, events that need attention), search by name, code or venue, status tabs (On sale / Selling fast / Sold out) with counts, and category chips. Sold-out rows put **Release seats** first.
@@ -53,7 +54,7 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 | Login | Events dashboard |
 |---|---|
 | ![Login](docs/screenshots/login.png) | ![Events](docs/screenshots/events.png) |
-| **Booking dialog** | **My bookings** |
+| **Seat selection** | **My bookings** |
 | ![Booking](docs/screenshots/booking.png) | ![My bookings](docs/screenshots/my-bookings.png) |
 | **Admin console** | **Mobile** |
 | ![Admin](docs/screenshots/admin.png) | ![Mobile](docs/screenshots/mobile.png) |
@@ -61,6 +62,10 @@ A full-stack event ticketing app, built test-first. Users browse and search upco
 **Dark theme**
 
 ![Events dashboard in the dark theme](docs/screenshots/events-dark.png)
+
+**Stadium seating** (sports events): rings of seats around the pitch, in four stands.
+
+![Stadium bowl seat map for a sports event](docs/screenshots/stadium.png)
 
 ## Getting started
 
@@ -113,9 +118,9 @@ To run on **PostgreSQL**, change `provider` in `prisma/schema.prisma` to `"postg
 ## Running the tests
 
 ```bash
-cd backend  && npm test             # 85 API tests against a real SQLite test DB
+cd backend  && npm test             # 100 API tests against a real SQLite test DB
 cd backend  && npm run test:coverage
-cd frontend && npm test             # 42 component, domain-rule, session, theme, admin-filter, countdown and API-client tests
+cd frontend && npm test             # 54 component, seat-picker, domain-rule, session, theme, admin-filter, countdown and API-client tests
 ```
 
 The backend suite uses a separate `test.db` and truncates tables before every test, so tests are isolated and repeatable. The full verbatim output is in **[docs/test-report.md](docs/test-report.md)**.
@@ -133,15 +138,16 @@ All endpoints except auth need `Authorization: Bearer <token>`. 🔒 = admin onl
 | POST 🔒 | `/api/events` | Create an event |
 | PUT 🔒 | `/api/events/:id` | Partial update |
 | DELETE 🔒 | `/api/events/:id` | Delete an event (and its bookings) |
-| POST | `/api/events/:id/book` | `{ "tickets": 2 }` → booking |
+| GET | `/api/events/:id/seats` | Seat map: `{ generalAdmission, layout ('rows'\|'bowl'), totalSeats, seatsAvailable, rows: [{ label, seats }], taken }` |
+| POST | `/api/events/:id/book` | `{ "tickets": 2 }` → booking with auto-assigned seats, or `{ "tickets": 2, "seats": ["C7", "C8"] }` for chosen seats |
 | POST 🔒 | `/api/events/:id/add-seats` | `{ "seats": 50 }` → updated event |
 | GET | `/api/bookings/me` | The caller's bookings, newest first |
 | POST | `/api/bookings/:id/cancel` | Cancel your own booking |
 
 **Event:** `id, code, name, venue, category (suggested: concert|conference|sports|theatre, or any custom label up to 40 chars), dateTime, ticketPrice, seatsAvailable, description`
-**Booking:** `id, tickets, totalPrice, status (CONFIRMED|CANCELLED), bookedAt, cancelledAt, event`
+**Booking:** `id, tickets, seats, totalPrice, status (CONFIRMED|CANCELLED), bookedAt, cancelledAt, event`
 
-**Error codes:** `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `EMAIL_TAKEN`, `EVENT_CODE_TAKEN`, `NOT_ENOUGH_SEATS`, `EVENT_ALREADY_STARTED`, `ALREADY_CANCELLED` (409).
+**Error codes:** `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `INVALID_SEAT` (400), `EMAIL_TAKEN`, `EVENT_CODE_TAKEN`, `NOT_ENOUGH_SEATS`, `SEAT_TAKEN` (409, `details.seats` lists them), `EVENT_ALREADY_STARTED`, `ALREADY_CANCELLED` (409).
 
 ## Architecture and design decisions
 
@@ -165,6 +171,8 @@ frontend/src
 Decisions worth calling out:
 
 - **No overselling, even under concurrency.** Booking does not "read seats, check, then write". Its first statement is a guarded conditional update: `UPDATE event SET seats = seats - n WHERE id = ? AND seats >= n AND dateTime > now`. If two requests race for the last seats, the loser updates zero rows and is rejected. The row is read only afterwards, to explain *why* (sold out, started or missing). Cancellation uses the same pattern (`WHERE status = 'CONFIRMED' AND userId = ?`), so racing cancels return the seats exactly once. Both behaviours have tests that fire parallel requests.
+- **One holder per seat, enforced by the database.** Each held seat is a `BookedSeat` row with a unique index on `(eventId, seat)`. Booking runs in one transaction: the guarded seat-count decrement, then the seat claim. If two people race for the same seat, the second insert violates the index and maps to `SEAT_TAKEN` (409), which rolls back the decrement too. A test fires both requests at once and expects exactly one 201 and one 409. Cancelling deletes the rows, freeing the seats, while the booking keeps its seat labels as a record.
+- **Seat maps are derived, not stored.** A map's size is the seats still available plus the seats held, so admin edits such as **add seats** just extend the map. Rows are sized to stay roughly twice as wide as they are deep, and sports venues are laid out in rings (24 seats in the first ring, six more in each ring outward). The API returns the same layout the UI draws, so seat labels always match.
 - **`connection_limit=1` on SQLite.** The concurrency test first failed with lock timeouts: Prisma's parallel interactive transactions on separate SQLite connections block each other. SQLite has a single writer anyway, so one pooled connection makes transactions queue instead of colliding. On PostgreSQL the conditional update alone is enough, because of row-level locks.
 - **Money as integer cents.** Stored as `ticketPriceCents` / `totalPriceCents` to avoid floating-point drift; the API exposes decimal amounts.
 - **Price frozen at booking.** `totalPrice` is computed from the price at the moment of booking. A test changes the event price afterwards and checks that the booking total is unchanged.
@@ -185,6 +193,7 @@ Decisions worth calling out:
 | Booking record (user, event, tickets, total at time of booking, booked at, status) | `Booking` model + `bookTickets` | `books tickets…`, `keeps the total at the price paid…` |
 | Cancel: owner only, before start, returns seats, not twice | `cancelBooking` guarded update | Five cancellation tests, including a concurrent double-cancel |
 | Admin-only writes | `requireAdmin` | A 403 test on every admin endpoint |
+| A chosen seat cannot be booked by anyone else | Unique index on `(eventId, seat)` inside the booking transaction | `seats.test.ts`: taken seat refused with the seat named, concurrent race for one seat, cancel frees the seat, invalid and duplicate seats rejected |
 
 ## Development process (TDD)
 
